@@ -14,11 +14,12 @@ After `python serve.py --install` just type `hikari-viewer` in Termux
 (extra arguments are passed through, e.g. `hikari-viewer ~/notes 9000`).
 
 Serves index.html (next to this script) at /, a JSON folder listing at /api/ls,
-a save endpoint at /api/save (used by the editor) and your files under /f/.
+search at /api/find, saving at /api/save, new folder/rename/trash at /api/op
+and your files under /f/.
 Listens on 127.0.0.1 only (this device).
 """
 import argparse, http.server, json, os, shlex, shutil, subprocess, sys
-import tempfile, threading, urllib.parse, webbrowser
+import tempfile, threading, time, urllib.parse, webbrowser
 
 APP = os.path.dirname(os.path.realpath(__file__))
 DEFAULT = os.path.expanduser('~/storage/shared')
@@ -26,10 +27,72 @@ ROOT = os.getcwd()
 READONLY = False
 MAX_SAVE = 32 * 1024 * 1024
 LOCAL_HOSTS = ('localhost', '127.0.0.1', '[::1]', '::1')
+TRASH = '.hikari-trash'
+SKIP_DIRS = {'node_modules', '__pycache__', 'Android'}
+MAX_SCAN = 30000
+MAX_GREP_FILE = 1024 * 1024
+BINARY_EXT = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.avif', '.heic', '.mp3', '.mp4', '.mkv', '.m4a',
+              '.wav', '.ogg', '.avi', '.mov', '.zip', '.rar', '.7z', '.gz', '.tar', '.apk', '.pdf', '.docx', '.xlsx',
+              '.pptx', '.so', '.bin', '.iso', '.db', '.ttf', '.otf', '.woff', '.woff2', '.jar', '.class', '.exe'}
 
 
 def inside(base, full):
     return full == base or full.startswith(base + os.sep)
+
+
+def entry_path(rel):
+    """Full path of an entry inside ROOT, or None. The last part is not resolved,
+    so renaming or trashing a symlink acts on the link and not on its target."""
+    rel = rel.strip('/')
+    head, name = os.path.split(rel)
+    if name in ('', '.', '..') or '\0' in rel:
+        return None
+    parent = os.path.realpath(os.path.join(ROOT, head))
+    return os.path.join(parent, name) if inside(ROOT, parent) else None
+
+
+def find(rel, query, text_mode, max_results=200, seconds=8.0):
+    """Search below ROOT/rel by file name, or inside text files."""
+    top = os.path.realpath(os.path.join(ROOT, rel.strip('/')))
+    if not inside(ROOT, top) or not os.path.isdir(top):
+        return None
+    q, out, scanned, stop = query.lower(), [], 0, time.monotonic() + seconds
+    words = q.split()
+    for base, dirs, files in os.walk(top):
+        dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d not in SKIP_DIRS)
+        for n in sorted(files):
+            scanned += 1
+            if scanned > MAX_SCAN or len(out) >= max_results or time.monotonic() > stop:
+                return {'items': out, 'truncated': True}
+            fp = os.path.join(base, n)
+            if n.startswith('.') or not inside(ROOT, os.path.realpath(fp)):
+                continue
+            path = os.path.relpath(fp, ROOT).replace(os.sep, '/')
+            try:
+                st = os.stat(fp)
+                if not text_mode:
+                    if all(w in path.lower() for w in words):
+                        out.append({'n': n, 'p': path, 's': st.st_size, 'm': st.st_mtime})
+                    continue
+                if not q or st.st_size > MAX_GREP_FILE or os.path.splitext(n)[1].lower() in BINARY_EXT \
+                        or not os.path.isfile(fp):
+                    continue
+                with open(fp, 'rb') as f:
+                    data = f.read(MAX_GREP_FILE)
+            except OSError:
+                continue
+            if b'\0' in data[:4096]:
+                continue
+            hits = 0
+            for i, line in enumerate(data.decode('utf-8', 'replace').split('\n'), 1):
+                at = line.lower().find(q)
+                if at < 0:
+                    continue
+                out.append({'n': n, 'p': path, 'line': i, 'text': line[max(0, at - 30):at + 90].strip()})
+                hits += 1
+                if hits >= 5 or len(out) >= max_results:
+                    break
+    return {'items': out, 'truncated': False}
 
 
 def is_termux():
@@ -117,6 +180,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path == '/api/ls':
             return self.ls(urllib.parse.parse_qs(u.query).get('p', [''])[0])
+        if u.path == '/api/find':
+            q = urllib.parse.parse_qs(u.query)
+            res = find(q.get('p', [''])[0], q.get('q', [''])[0][:200], q.get('mode', [''])[0] == 'text')
+            return self.send_error(404) if res is None else self.send_json(200, res)
         return super().do_GET()
 
     def do_HEAD(self):
@@ -126,12 +193,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if u.path != '/api/save':
+        if u.path not in ('/api/save', '/api/op'):
             return self.send_error(404)
         if not self.host_ok() or self.headers.get('X-HV') != '1':
             return self.send_json(403, {'error': 'Forbidden'})
         if READONLY:
             return self.send_json(403, {'error': 'Server was started with --readonly'})
+        if u.path == '/api/op':
+            return self.file_op()
         q = urllib.parse.parse_qs(u.query)
         rel = q.get('p', [''])[0].strip('/')
         mode = q.get('mode', ['put'])[0]          # put = create/overwrite, new = fail if exists
@@ -156,6 +225,48 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except OSError as e:
             return self.send_json(500, {'error': e.strerror or str(e)})
         return self.send_json(200, {'ok': True, 'size': st.st_size, 'm': st.st_mtime})
+
+    def file_op(self):
+        """New folder, rename/move, or move to the trash folder. Nothing is erased or overwritten."""
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+            if not 0 < n <= 65536:
+                raise ValueError
+            body = json.loads(self.rfile.read(n))
+            op, rel, to = body['op'], str(body['p']), str(body.get('to', ''))
+        except (ValueError, KeyError, TypeError):
+            return self.send_json(400, {'error': 'Bad request'})
+        src = entry_path(rel)
+        if src is None:
+            return self.send_json(400, {'error': 'Path is outside the root folder'})
+        try:
+            if op == 'mkdir':
+                if os.path.lexists(src):
+                    return self.send_json(409, {'error': 'That name already exists'})
+                os.mkdir(src)
+                return self.send_json(200, {'ok': True})
+            if not os.path.lexists(src):
+                return self.send_json(404, {'error': 'Not found'})
+            if op == 'rename':
+                dst = entry_path(to)
+                if dst is None:
+                    return self.send_json(400, {'error': 'Path is outside the root folder'})
+                if os.path.lexists(dst):
+                    return self.send_json(409, {'error': 'That name already exists'})
+                os.rename(src, dst)
+                return self.send_json(200, {'ok': True})
+            if op == 'trash':
+                bin_dir = os.path.join(ROOT, TRASH)
+                if os.path.islink(bin_dir):
+                    return self.send_json(400, {'error': 'The trash folder is a link'})
+                os.makedirs(bin_dir, exist_ok=True)
+                stamp = '%s-%06d' % (time.strftime('%Y%m%d-%H%M%S'), time.time_ns() // 1000 % 1000000)
+                dst = os.path.join(bin_dir, stamp + '-' + os.path.basename(src))
+                os.rename(src, dst)
+                return self.send_json(200, {'ok': True, 'trash': os.path.relpath(dst, ROOT)})
+        except OSError as e:
+            return self.send_json(500, {'error': e.strerror or str(e)})
+        return self.send_json(400, {'error': 'Unknown operation'})
 
     def ls(self, rel):
         rel = rel.strip('/')
