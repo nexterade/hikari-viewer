@@ -356,9 +356,15 @@ label.btn:not(.main){background:var(--card);border-color:var(--bd);color:var(--f
 #fontprev{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}
 #fontprev code{display:block;font:13px var(--mono)}
 #myfonts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+/* moving lines behind the page */
+#fx{display:none;position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none}
+#fx.on{display:block}
+/* let the lines show through the Home cards */
+body:has(#fx.on) #empty :is(.card2,.rec,.stats div,.acts2>:not(.main)){background:color-mix(in srgb,var(--card) 62%,transparent)}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="top">
 <div class="bar">
 <button data-a="menu" aria-label="Sidebar">☰</button>
@@ -416,6 +422,7 @@ label.btn:not(.main){background:var(--card);border-color:var(--bd);color:var(--f
 <h3>THEME</h3>
 <label class="o" style="display:block">Mode<select id="mode"><option value="dark">Night</option><option value="light">Light</option><option value="auto">Auto (follow system)</option></select></label>
 <div class="themes" id="themes" role="radiogroup" aria-label="Accent theme"></div>
+<label class="o" style="display:block">Moving lines<select data-k="fxlines"></select></label>
 <h3>FONT</h3>
 <label class="o" style="display:block">App font<select data-k="uifont"></select></label>
 <label class="o" style="display:block">Editor and code font<select data-k="codefont"></select></label>
@@ -476,12 +483,12 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',custom:'#7c5cff',uifont:'system',codefont:'system'};
+const DEF={zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'home'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('hv-set'))}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
 const CSS_NAMES={default:'Default (GitHub)',monokai:'Monokai',dracula:'Dracula',nord:'Nord',solar:'Solarized light'},SUGS={dock:'Docked at the bottom',float:'Floating (draggable)',off:'Off'};
-const OPTS={sort:SORTS,cs:CSS_NAMES,sug:SUGS};
+const OPTS={sort:SORTS,cs:CSS_NAMES,sug:SUGS,fxlines:{home:'On the Home screen',all:'Everywhere except the editor',off:'Off'}};
 const opts=k=>Object.keys(OPTS[k]).map(v=>'<option value="'+v+'"'+(S[k]===v?' selected':'')+'>'+OPTS[k][v]+'</option>').join('');
 const sortOpts=()=>opts('sort');
 /* accent themes: accent color, plus surface tint used at night [bg,rail,card,border,code] */
@@ -591,12 +598,103 @@ async function delFont(id){
   delete FONTS[id];delete loaded[id];myFonts=myFonts.filter(f=>f.id!==id);
   ['uifont','codefont'].forEach(k=>{if(S[k]===id)S[k]='system'});saveS();fontOpts();syncSet();applyFonts();
 }
+/* circuit trails: lines running along a faint grid, in the theme accent */
+const FX=(()=>{
+  const cv=$('#fx'),g=cv.getContext('2d'),CELL=32,calm=matchMedia('(prefers-reduced-motion: reduce)');
+  let W=0,H=0,trails=[],raf=0,last=0,seen=0,color='#c5ee34',grid='#888';
+  const rnd=(a,b)=>a+Math.random()*(b-a),snap=n=>Math.round(rnd(0,n/CELL))*CELL;
+  function spawn(t,anywhere){
+    const h=Math.random()<.5,back=Math.random()<.5?-1:1;
+    const x=h?(anywhere?snap(W):back>0?0:Math.ceil(W/CELL)*CELL):snap(W);
+    const y=h?snap(H):(anywhere?snap(H):back>0?0:Math.ceil(H/CELL)*CELL);
+    return Object.assign(t,{x,y,dx:h?back:0,dy:h?0:back,v:rnd(45,120),len:rnd(60,190),run:0,pts:[],wait:anywhere?0:rnd(0,1.5)});
+  }
+  function size(){
+    const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;
+    if(!w||!h||(w===W&&h===H))return;
+    W=w;H=h;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+    trails=Array.from({length:Math.max(8,Math.min(34,Math.round(W*H/22000)))},()=>spawn({},true));
+  }
+  function colors(){const c=getComputedStyle(R);color=c.getPropertyValue('--ac').trim()||color;grid=c.getPropertyValue('--bd').trim()||grid}
+  function move(t,dt){
+    if(t.wait>0){t.wait-=dt;return}
+    let s=t.v*dt;
+    while(s>0){
+      const pos=t.dx?t.x:t.y,dir=t.dx||t.dy;
+      const next=(dir>0?Math.floor(pos/CELL+1.001):Math.ceil(pos/CELL-1.001))*CELL,step=Math.min(s,Math.abs(next-pos));
+      t.x+=t.dx*step;t.y+=t.dy*step;s-=step;t.run+=step;
+      if(Math.abs((t.dx?t.x:t.y)-next)<.01&&Math.random()<.2){ /* turn at a grid crossing */
+        t.pts.unshift({x:t.x,y:t.y});t.pts.length=Math.min(t.pts.length,8);
+        const k=Math.random()<.5?1:-1;[t.dx,t.dy]=t.dx?[0,k]:[k,0];
+      }
+    }
+    const m=t.len;
+    if(t.x<-m||t.y<-m||t.x>W+m||t.y>H+m)spawn(t,false);
+  }
+  function draw(){
+    g.clearRect(0,0,W,H);
+    g.strokeStyle=grid;g.globalAlpha=.28;g.lineWidth=1;g.beginPath();
+    for(let x=CELL;x<W;x+=CELL){g.moveTo(x+.5,0);g.lineTo(x+.5,H)}
+    for(let y=CELL;y<H;y+=CELL){g.moveTo(0,y+.5);g.lineTo(W,y+.5)}
+    g.stroke();
+    if(calm.matches)return;
+    g.strokeStyle=g.fillStyle=color;g.lineWidth=1.3;g.lineCap='round';
+    for(const t of trails){
+      if(t.wait>0)continue;
+      let left=Math.min(t.len,t.run),ax=t.x,ay=t.y,used=0;
+      for(const p of [...t.pts,{x:t.x-t.dx*1e4,y:t.y-t.dy*1e4,end:1}]){
+        if(left<=0)break;
+        let bx=p.x,by=p.y;
+        if(p.end){const q=t.pts[t.pts.length-1];if(q){ /* keep going straight behind the oldest corner */
+          const n=t.pts[t.pts.length-2]||t,ux=Math.sign(q.x-n.x),uy=Math.sign(q.y-n.y);bx=q.x+ux*1e4;by=q.y+uy*1e4}}
+        const d=Math.hypot(bx-ax,by-ay);if(!d)continue;
+        const use=Math.min(d,left),ex=ax+(bx-ax)*use/d,ey=ay+(by-ay)*use/d;
+        /* fade from the head to the end of the tail, in short pieces */
+        const n=Math.ceil(use/10);
+        for(let i=0;i<n;i++){
+          g.globalAlpha=.85*Math.max(0,1-(used+use*i/n)/t.len);
+          g.beginPath();g.moveTo(ax+(ex-ax)*i/n,ay+(ey-ay)*i/n);g.lineTo(ax+(ex-ax)*(i+1)/n,ay+(ey-ay)*(i+1)/n);g.stroke();
+        }
+        used+=use;left-=use;ax=ex;ay=ey;
+      }
+      g.globalAlpha=.22;g.beginPath();g.arc(t.x,t.y,5,0,7);g.fill();
+      g.globalAlpha=1;g.beginPath();g.arc(t.x,t.y,1.8,0,7);g.fill();
+    }
+    g.globalAlpha=1;
+  }
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    if(now-last<30)return; /* about 30 fps is enough and saves battery */
+    const dt=Math.min(.1,(now-last)/1000);last=now;
+    if(now-seen>500){seen=now;colors();size()}
+    for(const t of trails)move(t,dt);
+    draw();
+  }
+  function sync(){
+    const home=$('#empty').style.display!=='none'&&!document.body.classList.contains('editing');
+    const on=S.fxlines==='all'?!document.body.classList.contains('editing'):S.fxlines!=='off'&&home;
+    cv.classList.toggle('on',on);
+    cancelAnimationFrame(raf);raf=0;
+    if(!on||document.hidden)return;
+    size();colors();draw();
+    if(!calm.matches)raf=requestAnimationFrame(frame);
+  }
+  const mo=new MutationObserver(sync);
+  mo.observe($('#empty'),{attributes:true,attributeFilter:['style']});
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+  mo.observe(R,{attributes:true,attributeFilter:['data-theme','style']});
+  document.addEventListener('visibilitychange',sync);
+  addEventListener('resize',sync);
+  if(calm.addEventListener)calm.addEventListener('change',sync);
+  return{sync,running:()=>!!raf,heads:()=>trails.map(t=>[t.x,t.y]),color:()=>color};
+})();
 function syncSet(){
   const m=$('#mode');if(m)m.value=th;
   if(!OPTS.uifont)fontOpts();
   document.querySelectorAll('[data-k]').forEach(e=>{if(e.tagName==='SELECT'){if(!e.options.length)e.innerHTML=opts(e.dataset.k);e.value=S[e.dataset.k]}else e.checked=!!S[e.dataset.k]});
 }
 function applyS(){
+  FX.sync();
   document.body.classList.toggle('wrap',!!S.wrap);
   document.querySelectorAll('.wbtn').forEach(b=>b.textContent=S.wrap?'↩ Wrap':'→ Unwrap');
   document.body.dataset.cs=S.cs;
@@ -687,7 +785,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.4.0';
+const VERSION='1.5.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';

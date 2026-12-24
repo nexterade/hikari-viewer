@@ -2,6 +2,11 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.5.0] - 2026-12-24
+
+### Added
+- Moving circuit lines over a faint grid behind the Home screen, colored by the current theme. Settings, Theme, Moving lines: Home, everywhere except the editor, or off. They pause when the tab is hidden and stay still if the device asks for reduced motion.
+
 ## [1.4.0] - 2026-12-24
 
 ### Added
