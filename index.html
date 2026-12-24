@@ -338,6 +338,9 @@ label.btn:not(.main){background:var(--card);border-color:var(--bd);color:var(--f
   body:is(.editing,.zen) #bnav,body:has(:is(input:not([type=checkbox]),textarea):focus) #bnav{display:none}
   body:is(.editing,.zen){--bnh:0px}
 }
+#edsug.fmt button{min-width:38px;min-height:34px}
+#edsug.float.fmt{width:min(290px,88%)}
+#edsug.float.fmt .ls{max-height:158px;min-height:0}
 </style>
 </head>
 <body>
@@ -550,7 +553,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.2.0';
+const VERSION='1.3.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -602,7 +605,7 @@ function uiClick(k,a,id){
   else if(k==='ofx')openOther(a.dataset.p);
   else if(k==='sug')sugAccept(+a.dataset.i);
   else if(k==='sym')symInsert(a.textContent);
-  else if(k==='symt'){S.sym=!S.sym;saveS();sugRun(false)}
+  else if(k==='symt'){const t=$('#edta');if(ed&&t.selectionStart!==t.selectionEnd)SELSYM=!SELSYM;else{S.sym=!S.sym;saveS()}sugRun(false)}
   else if(k==='sugmode'){S.sug=S.sug==='float'?'dock':'float';saveS();sugMode();sugRun(false);syncSet()}
   else if(k==='fopen')findOpen();
   else if(k==='fclose')findClose();
@@ -1444,14 +1447,128 @@ function floatPlace(x,y){
   x=x??S.fx??W-b.offsetWidth-10;y=y??S.fy??H-b.offsetHeight-10;
   b.style.left=Math.max(0,Math.min(x,W-b.offsetWidth))+'px';b.style.top=Math.max(0,Math.min(y,H-b.offsetHeight))+'px';
 }
+/* ===== format buttons for selected text ===== */
+/* trims the spaces Android likes to include at either end of a selection */
+function selCore(){
+  const ta=$('#edta'),t=ta.value;let s=ta.selectionStart,e=ta.selectionEnd;
+  while(s<e&&/\s/.test(t[s]))s++;
+  while(e>s&&/\s/.test(t[e-1]))e--;
+  return [s,e,t];
+}
+function fmtPut(s,e,text,a,b){
+  const ta=$('#edta');ta.focus();setRange(s,e,text);ta.setSelectionRange(a,b);sugRun(false);
+}
+/* Markdown emphasis. *italic* and **bold** share a character, so count the run on each side. */
+function emph(x,mark){
+  const ch=mark[0],n=mark.length;
+  let L=0;while(x[L]===ch)L++;
+  let Rn=0;while(Rn<x.length-L&&x[x.length-1-Rn]===ch)Rn++;
+  const core=x.slice(L,x.length-Rn),k=Math.min(L,Rn);
+  const has=mark==='*'?k%2===1:k>=n,d=has?-n:n;
+  return {has,text:ch.repeat(Math.max(0,L+d))+core+ch.repeat(Math.max(0,Rn+d)),lead:Math.max(0,L+d),tail:Math.max(0,Rn+d)};
+}
+function fmtMark(mark){
+  let [s,e,t]=selCore();if(s===e)return;
+  const ch=mark[0];
+  while(s>0&&t[s-1]===ch)s--;
+  while(e<t.length&&t[e]===ch)e++;
+  const x=t.slice(s,e);
+  if(!x.includes('\n')){const r=emph(x,mark);return fmtPut(s,e,r.text,s+r.lead,s+r.text.length-r.tail)}
+  /* several lines: mark each line on its own, keeping list and quote prefixes outside */
+  const rows=x.split('\n').map(l=>{const m=l.match(/^(\s*(?:(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?|>\s*|#{1,6}\s+)?)(.*?)(\s*)$/);return {pre:m[1],body:m[2],post:m[3]}});
+  const all=rows.filter(r=>r.body).every(r=>emph(r.body,mark).has);
+  const out=rows.map(r=>{if(!r.body)return r.pre+r.post;const y=emph(r.body,mark);return r.pre+(y.has===all?y.text:r.body)+r.post}).join('\n');
+  fmtPut(s,e,out,s,s+out.length);
+}
+function fmtWrap(o,c){
+  const [s,e,t]=selCore();if(s===e)return;
+  const x=t.slice(s,e);
+  if(x.length>=o.length+c.length&&x.startsWith(o)&&x.endsWith(c)){const y=x.slice(o.length,x.length-c.length);return fmtPut(s,e,y,s,s+y.length)}
+  if(t.slice(s-o.length,s)===o&&t.slice(e,e+c.length)===c)return fmtPut(s-o.length,e+c.length,x,s-o.length,s-o.length+x.length);
+  fmtPut(s,e,o+x+c,s+o.length,e+o.length);
+}
+function fmtCode(){
+  const [s,e,t]=selCore();
+  if(!t.slice(s,e).includes('\n'))return fmtWrap('`','`');
+  const [a,b,x]=lineSpan(),out='```\n'+x+'\n```';
+  fmtPut(a,b,out,a+4,a+4+x.length);
+}
+function fmtLink(open,mid,close){
+  const [s,e,t]=selCore();if(s===e)return;
+  const x=t.slice(s,e);
+  if(/^(https?:\/\/|mailto:)\S+$/i.test(x)){const out=open+mid+x+close;return fmtPut(s,e,out,s+open.length,s+open.length)}
+  const url='https://',out=open+x+mid+url+close,at=s+open.length+x.length+mid.length;
+  fmtPut(s,e,out,at,at+url.length);       // the address is selected: paste or type over it
+}
+const PREFIX=/^(\s*)(#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)?/;
+function fmtLines(kind){
+  const [a,b,x]=lineSpan(),lines=x.split('\n'),used=lines.filter(l=>l.trim());
+  if(!used.length)return;
+  const test={'>':/^>/,'-':/^[-*+]\s+(?!\[[ xX]\])/,'1':/^\d+[.)]\s+/,'[':/^[-*+]\s+\[[ xX]\]/}[kind]||new RegExp('^'+kind+'\\s');
+  const off=used.every(l=>test.test(l.trim()));
+  let n=0;
+  const out=lines.map(l=>{
+    if(!l.trim())return l;
+    const m=l.match(PREFIX),body=l.slice(m[0].length);
+    if(off)return m[1]+body;
+    return m[1]+(kind==='-'?'- ':kind==='1'?(++n)+'. ':kind==='['?'- [ ] ':kind+' ')+body;
+  }).join('\n');
+  fmtPut(a,b,out,a,a+out.length);
+}
+function fmtHref(){
+  const [s,e,t]=selCore();if(s===e)return;
+  const x=t.slice(s,e),url='https://',out='<a href="'+url+'">'+x+'</a>';
+  fmtPut(s,e,out,s+9,s+9+url.length);
+}
+function fmtList(){
+  const [a,b,x]=lineSpan(),out='<ul>\n'+x.split('\n').filter(l=>l.trim()).map(l=>'  <li>'+l.trim()+'</li>').join('\n')+'\n</ul>';
+  fmtPut(a,b,out,a,a+out.length);
+}
+const caseBtn=(label,title,fn)=>[label,title,()=>{transform(fn);$('#edta').focus();sugRun(false)}];
+function fmtButtons(){
+  const d=byId(ed.id),l=hlLang(d);
+  const cases=[caseBtn('AA','UPPERCASE',t=>t.toUpperCase()),caseBtn('aa','lowercase',t=>t.toLowerCase()),
+    caseBtn('Aa','Title Case',t=>t.toLowerCase().replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()))];
+  const quotes=[['“ ”','Quote marks',()=>fmtWrap('“','”')],['( )','Parentheses',()=>fmtWrap('(',')')]];
+  if(l==='xml'||d.type==='html')return [
+    ['<b>B</b>','Bold',()=>fmtWrap('<b>','</b>')],['<i>I</i>','Italic',()=>fmtWrap('<i>','</i>')],['<u>U</u>','Underline',()=>fmtWrap('<u>','</u>')],
+    ['<s>S</s>','Strikethrough',()=>fmtWrap('<s>','</s>')],['🔗','Link',fmtHref],
+    ['H2','Heading',()=>fmtWrap('<h2>','</h2>')],['¶','Paragraph',()=>fmtWrap('<p>','</p>')],['• list','Bulleted list',fmtList],
+    ['&lt;/&gt;','Code',()=>fmtWrap('<code>','</code>')],['&lt;!--','Comment',()=>fmtWrap('<!-- ',' -->')],...cases];
+  if(!l||l==='md'||l==='plaintext')return [
+    ['<b>B</b>','Bold',()=>fmtMark('**')],['<i>I</i>','Italic',()=>fmtMark('*')],['<s>S</s>','Strikethrough',()=>fmtWrap('~~','~~')],
+    ['🔗','Link',()=>fmtLink('[','](',')')],['🖼','Image',()=>fmtLink('![','](',')')],['&lt;/&gt;','Code',fmtCode],
+    ['H1','Heading 1',()=>fmtLines('#')],['H2','Heading 2',()=>fmtLines('##')],['H3','Heading 3',()=>fmtLines('###')],
+    ['❝','Quote block',()=>fmtLines('>')],['• list','Bulleted list',()=>fmtLines('-')],['1. list','Numbered list',()=>fmtLines('1')],['☐','Task list',()=>fmtLines('[')],
+    ...quotes,...cases];
+  return [
+    ['//','Toggle comment',()=>{toggleComment();sugRun(false)}],['⇥','Indent',()=>{indent(1);sugRun(false)}],['⇤','Outdent',()=>{indent(-1);sugRun(false)}],
+    ['" "','Double quotes',()=>fmtWrap('"','"')],["' '",'Single quotes',()=>fmtWrap("'","'")],['( )','Parentheses',()=>fmtWrap('(',')')],
+    ['[ ]','Brackets',()=>fmtWrap('[',']')],['{ }','Braces',()=>fmtWrap('{','}')],...cases];
+}
+let FMT=[],SELSYM=false;
 function sugRun(manual){
   if(!ed)return;
+  {
+    const box=$('#edsug'),ta=$('#edta'),sel=ta.selectionEnd!==ta.selectionStart;
+    if(!sel)SELSYM=false;
+    box.classList.toggle('fmt',sel&&!SELSYM);
+    box.classList.toggle('off',S.sug==='off'&&!sel);
+    if(sel){
+      $('#edsug [data-a=symt]').textContent=SELSYM?'Aa':'#&';
+      if(SELSYM){ed.sug=null;$('#edsug .ls').innerHTML=SYMS.map(c=>'<button data-a="sym">'+esc(c)+'</button>').join('');floatPlace();return}
+      ed.sug=null;ed.typed=false;FMT=fmtButtons();
+      const ls=$('#edsug .ls'),x=ls.scrollLeft,y=ls.scrollTop;
+      ls.innerHTML=FMT.map((f,i)=>'<button data-a="fmt" data-i="'+i+'" title="'+f[1]+'" aria-label="'+f[1]+'">'+f[0]+'</button>').join('');
+      ls.scrollLeft=x;ls.scrollTop=y;floatPlace();
+      return;
+    }
+  }
   if(S.sug==='off'){ed.sug=null;ed.typed=false;if(!manual)return}
   const box=$('#edsug .ls'),ta=$('#edta');
   $('#edsug [data-a=symt]').textContent=S.sym&&!manual?'Aa':'#&';
   if(S.sym&&!manual){ed.sug=null;box.innerHTML=SYMS.map(c=>'<button data-a="sym">'+esc(c)+'</button>').join('');return}
   if(!S.live&&!manual){ed.sug=null;box.innerHTML='<span class="none">Live completion is off · Ctrl+Space</span>';return}
-  if(ta.selectionEnd!==ta.selectionStart){ed.sug=null;box.innerHTML='<span class="none">Text selected</span>';return}
   const c=candidates();
   ed.sug=c.out;ed.after=c.after;ed.typed=!!c.w&&!c.after;
   if(S.sug==='off'){if(ed.typed&&c.out.length)sugAccept(0);return}
@@ -1515,7 +1632,9 @@ function edInput(e){
   sugLater();
 }
 function sugLater(){
-  if(!ed||S.sug==='off')return;
+  if(!ed)return;
+  const ta=$('#edta');
+  if(S.sug==='off'&&ta.selectionStart===ta.selectionEnd&&!$('#edsug').classList.contains('fmt'))return;
   ed.typed=false;clearTimeout(ed.st);ed.st=setTimeout(()=>sugRun(false),90);
 }
 /* events */
@@ -1575,7 +1694,7 @@ document.addEventListener('change',e=>{
   ta.addEventListener('input',edInput);ta.addEventListener('keydown',edKey);
   ta.addEventListener('click',sugLater);
   ta.addEventListener('keyup',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))sugLater()});
-  document.addEventListener('selectionchange',()=>{if(ed&&document.activeElement===ta&&ed.sel!==ta.selectionStart){ed.sel=ta.selectionStart;sugLater()}});
+  document.addEventListener('selectionchange',()=>{const at=ta.selectionStart+':'+ta.selectionEnd;if(ed&&document.activeElement===ta&&ed.sel!==at){ed.sel=at;sugLater()}});
   ta.addEventListener('scroll',syncScroll);
   /* keep the keyboard open when tapping toolbar or suggestion buttons */
   ['#edbar','#edsug','#find'].forEach(s=>$(s).addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}));
@@ -1971,6 +2090,7 @@ function proClick(k,a){
   else if(k==='newfile')newFile();
   else if(k==='newdir')newFolder();
   else if(k==='fmenu')fileMenu(a.dataset.p);
+  else if(k==='fmt'){const f=ed&&FMT[+a.dataset.i];if(f)f[2]()}
   else return false;
   return true;
 }

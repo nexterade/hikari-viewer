@@ -8,7 +8,7 @@ A file viewer and editor that runs in your phone's browser, served from your own
 
 - **Reads** Markdown (with Mermaid), CSV/TSV, JSON, HTML, YAML, XML, text, code and images.
 - **File manager:** search, sort, new file / folder, rename, move, copy, trash.
-- **Editor:** find & replace with regex, syntax color schemes, word completion, command palette, go to symbol, line operations, preview, compare with saved, zen mode, autosave.
+- **Editor:** find & replace with regex, syntax color schemes, word completion, format buttons for selected text, command palette, go to symbol, line operations, preview, compare with saved, zen mode, autosave.
 - **Keeps your work:** drafts are rescued if the tab closes; deleting only moves files to `.hikari-trash`.
 
 ## Supported formats

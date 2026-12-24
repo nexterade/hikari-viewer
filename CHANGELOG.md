@@ -2,6 +2,11 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.3.0] - 2026-12-24
+
+### Added
+- Format buttons when text is selected in the editor, in the floating or docked box: bold, italic, strikethrough, link, image, code, headings, quote, lists, task list, quote marks and letter case. HTML and code files get their own set.
+
 ## [1.2.0] - 2026-12-24
 
 ### Changed
