@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.1-c5ee34?style=flat-square" alt="version 1.3.1">
+  <img src="https://img.shields.io/badge/version-1.4.0-c5ee34?style=flat-square" alt="version 1.4.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/android-Termux-9b7bf7?style=flat-square" alt="Android with Termux">
@@ -47,6 +47,11 @@ No git? Download the zip from [Releases](https://github.com/nexterade/hikari-vie
 | <img src="docs/home.png" alt="Home" width="250"> | <img src="docs/office.png" alt="Spreadsheet viewer" width="250"> | <img src="docs/palette.png" alt="Command palette" width="250"> |
 | Status at a glance | Word, Excel, PowerPoint | Every action, one search |
 
+| Themes and fonts |
+|:---:|
+| <img src="docs/themes.png" alt="Theme and font settings" width="250"> |
+| Accent themes, app and editor fonts |
+
 <details>
 <summary>Wide screen</summary>
 
@@ -60,7 +65,12 @@ No git? Download the zip from [Releases](https://github.com/nexterade/hikari-vie
 
 - Markdown with Mermaid, CSV/TSV, JSON, HTML, YAML, XML, text, code and images.
 - PDF, Office, EPUB and comics, see [Supported formats](#supported-formats).
-- Tabs, outline, reading position, zoom, night / light / auto theme.
+- Tabs, outline, reading position, zoom.
+
+### Personalize
+
+- Night, light or auto mode, accent themes and a custom color.
+- Pick the app font and the editor font, or add your own font file.
 
 ### Write
 
@@ -101,7 +111,7 @@ Without the server you can still open `index.html` to view files and paste text,
 
 ## Privacy and security
 
-Files stay on your device. The network is used only when you open a URL, when a page you view links to remote content (such as the badges above), or as a fallback if a file in `lib/` is missing (loaded from a CDN).
+Files stay on your device. The network is used only when you open a URL, when a page you view links to remote content (such as the badges above), when you first pick a font marked ↓ (from cdn.jsdelivr.net), or as a fallback if a file in `lib/` is missing (loaded from a CDN).
 
 The server has no password and is meant for your own device only. Read [SECURITY.md](SECURITY.md).
 

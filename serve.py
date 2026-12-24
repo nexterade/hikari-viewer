@@ -164,6 +164,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                       '': 'text/plain; charset=utf-8',
                       '.js': 'text/javascript; charset=utf-8',
                       '.mjs': 'text/javascript; charset=utf-8',
+                      '.woff': 'font/woff',
                       '.wasm': 'application/wasm',
                       '.md': 'text/markdown; charset=utf-8',
                       '.csv': 'text/csv; charset=utf-8',

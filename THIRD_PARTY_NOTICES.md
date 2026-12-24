@@ -73,3 +73,7 @@ The Mermaid build also contains its own dependencies, among them DOMPurify
 3.2.1 (Apache-2.0 or MPL-2.0, (c) Cure53 and other contributors,
 https://github.com/cure53/DOMPurify) and KaTeX (MIT,
 https://github.com/KaTeX/KaTeX). Notices embedded in the build are kept.
+
+## Fonts (lib/fonts)
+
+Roboto, JetBrains Mono, IBM Plex Mono and Source Code Pro, under the SIL Open Font License 1.1. See [lib/fonts/OFL.txt](lib/fonts/OFL.txt). Fonts marked ↓ in Settings are not part of this repository.

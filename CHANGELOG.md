@@ -2,6 +2,15 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.4.0] - 2026-12-24
+
+### Added
+- Settings, Theme: night / light / auto, plus a list of accent themes with color swatches and a custom color.
+- Settings, Font: separate app font and editor / code font. Roboto, JetBrains Mono, IBM Plex Mono and Source Code Pro are bundled; Fira Code, Roboto Mono and others are downloaded once when picked; any .ttf, .otf or .woff file can be added.
+
+### Changed
+- The header uses Roboto Bold.
+
 ## [1.3.1] - 2026-12-24
 
 ### Changed
