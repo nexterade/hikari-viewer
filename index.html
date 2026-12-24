@@ -135,13 +135,14 @@ body.editing.kb #top{display:none}
 #find button{padding:5px 8px;flex:none;font-size:12px}
 #find button.act{background:var(--ac);color:#fff;border-color:var(--ac)}
 #fcount{font-size:11px;color:var(--mut);min-width:46px;text-align:center}
-#edbox{flex:1;min-height:0;display:flex;background:var(--ebg,var(--bg));color:var(--efg,var(--fg))}
-#edgut{margin:0;padding:12px 8px 60px 10px;text-align:right;color:var(--mut);background:var(--code);border-right:1px solid var(--bd);overflow:hidden;font:var(--efs,12px)/var(--elh,19px) ui-monospace,monospace;user-select:none;flex:none}
-#edwrap{flex:1;min-width:0;display:flex;position:relative;overflow:hidden}
-#edta,#edhl{margin:0;padding:12px 14px;font:var(--efs,12px)/var(--elh,19px) ui-monospace,monospace;letter-spacing:0;font-variant-ligatures:none;tab-size:2;-moz-tab-size:2;white-space:pre;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-#edta{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;color:inherit;overflow:auto;position:relative;z-index:1;border-radius:0}
-#edhl{position:absolute;inset:0;overflow:hidden;pointer-events:none;visibility:hidden}
-#edhlc{will-change:transform}
+#edbox{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--ebg,var(--bg));color:var(--efg,var(--fg))}
+#edcanvas{display:flex;min-height:100%;width:max-content;min-width:100%}
+#edgut{margin:0;padding:12px 8px 40vh 10px;text-align:right;color:var(--mut);background:var(--code);border-right:1px solid var(--bd);font:var(--efs,12px)/var(--elh,19px) ui-monospace,monospace;user-select:none;flex:none;position:sticky;left:0;z-index:2}
+#edwrap{flex:1 0 auto;position:relative}
+#edta,#edhl{margin:0;padding:12px 40px 40vh 14px;font:var(--efs,12px)/var(--elh,19px) ui-monospace,monospace;letter-spacing:0;font-variant-ligatures:none;tab-size:2;-moz-tab-size:2;white-space:pre;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#edta{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:inherit;overflow:hidden;z-index:1;border-radius:0}
+#edhl{overflow:hidden;pointer-events:none;visibility:hidden}
+#edhlc{width:max-content;min-width:100%}
 #edhlc div{min-height:var(--elh,19px)}
 #edwrap.hl #edhl{visibility:visible}
 #edwrap.hl #edta{color:transparent;caret-color:var(--efg,var(--fg))}
@@ -150,7 +151,7 @@ body.editing.kb #top{display:none}
 .m-h,.m-b{color:var(--hk)}.m-h{text-decoration:underline;text-underline-offset:3px}.m-i{color:var(--ha)}.m-s{color:var(--hs)}.m-code{color:var(--hn)}.m-q{color:var(--hc)}.m-a{color:var(--ac)}.m-p{color:var(--n)}
 ::highlight(hv-find){background:#facc1566}
 ::highlight(hv-cur){background:#f97316;color:#000}
-#edw.wrap #edgut{display:none}#edw.wrap #edta,#edw.wrap #edhl{white-space:pre-wrap;overflow-wrap:anywhere}
+#edw.wrap #edgut{display:none}#edw.wrap #edcanvas{width:100%}#edw.wrap #edwrap{flex:1;min-width:0}#edw.wrap #edhlc{width:auto}#edw.wrap #edta,#edw.wrap #edhl{white-space:pre-wrap;overflow-wrap:anywhere}
 /* suggestion box */
 #edsug{display:flex;align-items:center;gap:6px;border-top:1px solid var(--bd);background:var(--code);padding:5px 8px;flex:none}
 #edsug.off{display:none}
@@ -250,6 +251,7 @@ body.zen #zx{display:block}
 body.zen #edsug.off{display:none}
 body.zen main{padding-top:40px}
 #sFiles .sh{flex-wrap:wrap;gap:4px}
+#sb,#pall,#pvb,#st .box,#edsug .ls{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -297,7 +299,7 @@ body.zen main{padding-top:40px}
 <div class="r"><input id="rpl" placeholder="Replace with" autocapitalize="off" autocomplete="off"><button data-a="rone">Replace</button><button data-a="rall">Replace all</button></div>
 <div class="r"><button data-a="fopt" data-o="cs" title="Match case">Aa</button><button data-a="fopt" data-o="ww" title="Whole word">Word</button><button data-a="fopt" data-o="re" title="Regular expression">.*</button></div>
 </div>
-<div id="edbox"><pre id="edgut"></pre><div id="edwrap"><pre id="edhl" aria-hidden="true"><div id="edhlc"></div></pre><textarea id="edta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Editor"></textarea></div></div>
+<div id="edbox"><div id="edcanvas"><pre id="edgut"></pre><div id="edwrap"><pre id="edhl" aria-hidden="true"><div id="edhlc"></div></pre><textarea id="edta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Editor"></textarea></div></div></div>
 <div id="pv"><div class="pvh"><span id="pvt"></span><button data-a="pvclose">✎ Back to editor</button></div><div id="pvb"></div></div>
 <div id="edsug"><div class="hd"><button data-a="symt" title="Words / symbols">#&amp;</button><span class="grip">⠿ drag</span></div><div class="ls"></div></div>
 </div>
@@ -316,6 +318,7 @@ body.zen main{padding-top:40px}
 <label class="o"><input type="checkbox" data-k="pairs"><span>Auto close brackets and quotes<small>Also wraps selected text when you type a bracket or quote.</small></span></label>
 <label class="o"><input type="checkbox" data-k="auto"><span>Auto save<small>Writes server files 2 seconds after you stop typing.</small></span></label>
 <h3>LAYOUT</h3>
+<label class="o"><input type="checkbox" data-k="smooth"><span>Smooth scrolling<small>Glide to search results, headings, line numbers and the top.</small></span></label>
 <label class="o"><input type="checkbox" data-k="wrap"><span>Wrap long lines<small>Off = scroll sideways with line numbers. On = lines wrap (line numbers hidden).</small></span></label>
 <h3>FILE MANAGER</h3>
 <label class="o" style="display:block">Sort by<select data-k="sort"></select></label>
@@ -354,7 +357,7 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='l
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false};
+const DEF={wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('hv-set'))}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
@@ -485,7 +488,7 @@ function goHome(){
 /* clicks added in this version; returns true when handled */
 function uiClick(k,a,id){
   if(k==='home')goHome();
-  else if(k==='top')scrollTo({top:0,behavior:'smooth'});
+  else if(k==='top')scrollTo({top:0,behavior:smooth()});
   else if(k==='browse')setSb(true);
   else if(k==='fold'){S.fold={...S.fold,[id]:!S.fold[id]};saveS();refresh();renderLs()}
   else if(k==='fqx'){lsQ='';$('#fq').value='';renderList();$('#fq').focus()}
@@ -890,7 +893,7 @@ function edSize(){
   document.body.classList.toggle('kb',typing&&innerWidth<900&&h<screen.height*.62);
   setHH();
   $('#edw').style.setProperty('--eh',Math.max(160,h-(parseInt(cs.getPropertyValue('--hh'))||0)-(parseInt(cs.paddingBottom)||0))+'px');
-  syncScroll();floatPlace();
+  syncScroll();floatPlace();revealCaret();
 }
 function applyFs(){
   document.body.style.fontSize=fs+'px';
@@ -910,7 +913,7 @@ function edUi(){
 }
 function edSet(t){
   const ta=$('#edta');ed.orig=t.replace(/\r\n?/g,'\n');ed.crlf=/\r\n/.test(t);ed.dirty=false;ed.prev=ed.orig;ed.wd=1;ed.n=0;ed.sug=null;ed.ra=null;
-  ta.value=ed.orig;edUi();countWords();paint();syncScroll();
+  ta.value=ed.orig;edUi();countWords();paint();
 }
 function startEdit(){
   const d=byId(active);if(!d||d.type==='img')return;
@@ -927,7 +930,7 @@ function startEdit(){
     else dropDraft(d.id);
   }
   otherWords();sugMode();scrollTo(0,0);edSize();
-  $('#edta').scrollTop=0;$('#edta').setSelectionRange(0,0);syncScroll();sugRun(false);
+  $('#edta').setSelectionRange(0,0);$('#edbox').scrollTop=0;$('#edbox').scrollLeft=0;syncScroll();sugRun(false);
   if(!hljsReady()&&hlLang(d))loadHL().then(()=>paint()).catch(()=>{});
   if(innerWidth>=900)$('#edta').focus();
 }
@@ -1027,13 +1030,15 @@ function splitLines(h){
 function paint(){
   if(!ed)return;clearTimeout(ed.pt);
   const wrap=$('#edwrap'),t=$('#edta').value,d=byId(ed.id);
-  if(t.length>400000){wrap.classList.remove('hl');$('#edhlc').textContent='';ed.lines=[];return}
+  wrap.style.minHeight=wrap.style.minWidth='';
+  if(t.length>400000){wrap.classList.remove('hl');$('#edhlc').textContent=t;ed.lines=[];return}
   let lines;const l=S.hl?hlLang(d):null;
   if(l==='md')lines=mdLines(t);
   else if(l&&window.hljs&&hljs.getLanguage(l)){try{lines=splitLines(hljs.highlight(t,{language:l,ignoreIllegals:true}).value)}catch(e){}}
   if(!lines)lines=esc(t).split('\n');
   /* only touch the lines that changed */
   const box=$('#edhlc'),old=ed.lines,n=lines.length,o=old.length;
+  if(!o)box.textContent='';
   let a=0;while(a<n&&a<o&&lines[a]===old[a])a++;
   let b=0;while(b<n-a&&b<o-a&&lines[n-1-b]===old[o-1-b])b++;
   for(let i=o-b-1;i>=a;i--)box.children[i].remove();
@@ -1046,13 +1051,36 @@ function paintSoon(){
   if($('#edta').value.length<60000)return paint();
   /* big file: show plain text while typing, color it when you pause */
   $('#edwrap').classList.remove('hl');if(window.CSS&&CSS.highlights){CSS.highlights.delete('hv-find');CSS.highlights.delete('hv-cur')}
+  const ta=$('#edta'),w=$('#edwrap');
+  if(ta.scrollHeight>ta.clientHeight)w.style.minHeight=ta.scrollHeight+'px';
+  if(ta.scrollWidth>ta.clientWidth)w.style.minWidth=ta.scrollWidth+'px';
   clearTimeout(ed.pt);ed.pt=setTimeout(paint,350);
 }
-function syncScroll(){
-  const ta=$('#edta');
-  $('#edhl').style.right=(ta.offsetWidth-ta.clientWidth)+'px';
-  $('#edhlc').style.transform='translate('+-ta.scrollLeft+'px,'+-ta.scrollTop+'px)';
-  $('#edgut').scrollTop=ta.scrollTop;
+const smooth=()=>S.smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto';
+/* the textarea never scrolls by itself: #edbox scrolls it together with the colors and line numbers */
+function syncScroll(){const ta=$('#edta');ta.scrollTop=0;ta.scrollLeft=0}
+/* screen rectangle of a text position */
+function offsetRect(starts,off,end){
+  let line=0,hi=starts.length-1;while(line<hi){const m=(line+hi+1)>>1;if(starts[m]<=off)line=m;else hi=m-1}
+  const div=$('#edhlc').children[line];
+  if(div){
+    const r=rangeFor(starts,[off,end]),b=r&&r.getClientRects()[0];
+    if(b&&b.height)return b;
+    const d=div.getBoundingClientRect();return {top:d.top,bottom:d.bottom,left:d.left,right:d.left,height:d.height};
+  }
+  const sc=$('#edbox').getBoundingClientRect(),lh=parseInt(getComputedStyle($('#edta')).lineHeight),top=sc.top+12+line*lh-$('#edbox').scrollTop;
+  return {top,bottom:top+lh,left:sc.left+$('#edgut').offsetWidth+14,right:sc.left+$('#edgut').offsetWidth+14,height:lh};
+}
+/* keep the typing position on screen */
+function revealCaret(){
+  const ta=$('#edta');if(!ed||document.activeElement!==ta)return;
+  syncScroll();
+  const sc=$('#edbox'),p=ta.selectionDirection==='backward'?ta.selectionStart:ta.selectionEnd;
+  const b=offsetRect(lineStarts(),p,p),w=sc.getBoundingClientRect(),g=$('#edgut').offsetWidth,bottom=w.top+sc.clientHeight,right=w.left+sc.clientWidth;
+  if(b.bottom>bottom-4)sc.scrollTop+=b.bottom-bottom+b.height;
+  else if(b.top<w.top+2)sc.scrollTop-=w.top-b.top+b.height;
+  if(b.left>right-16)sc.scrollLeft+=b.left-right+60;
+  else if(b.left<w.left+g+4)sc.scrollLeft-=w.left+g-b.left+40;
 }
 /* find & replace */
 const F={cs:false,ww:false,re:false,list:[],i:-1,starts:[]};
@@ -1093,17 +1121,10 @@ function findPaint(){
   const c=F.list[F.i]&&rangeFor(s,F.list[F.i]);if(c){const h=new Highlight(c);h.priority=1;CSS.highlights.set('hv-cur',h)}
 }
 function scrollToOffset(off,end){
-  const ta=$('#edta'),s=lineStarts();
-  const r=$('#edwrap').classList.contains('hl')&&rangeFor(s,[off,end]);
-  if(r){
-    const b=r.getBoundingClientRect(),w=ta.getBoundingClientRect();
-    ta.scrollTop+=b.top-w.top-ta.clientHeight/3;
-    if(b.left<w.left+10||b.right>w.right-10)ta.scrollLeft+=b.left-w.left-40;
-  }else{
-    const line=s.filter(x=>x<=off).length-1;
-    ta.scrollTop=line*parseInt(getComputedStyle(ta).lineHeight)-ta.clientHeight/3;
-  }
-  syncScroll();
+  const sc=$('#edbox'),b=offsetRect(lineStarts(),off,end),w=sc.getBoundingClientRect(),g=$('#edgut').offsetWidth,to={behavior:smooth()};
+  to.top=sc.scrollTop+b.top-w.top-sc.clientHeight/3;
+  if(b.left<w.left+g+10||b.right>w.left+sc.clientWidth-10)to.left=sc.scrollLeft+b.left-w.left-g-40;
+  sc.scrollTo(to);
 }
 function findShow(){
   const m=F.list[F.i];if(!m)return;
@@ -1143,9 +1164,9 @@ function replaceAll(){
   if(!n)return toast('No match');
   re.lastIndex=0;const out=t.replace(re,replText());
   if(out===t)return toast('Nothing changed');
-  const top=ta.scrollTop;
+  const top=$('#edbox').scrollTop;
   ta.value=out;ta.dispatchEvent(new Event('input',{bubbles:true}));
-  ed.ra={before:t,after:out};ta.scrollTop=top;syncScroll();findRun();
+  ed.ra={before:t,after:out};$('#edbox').scrollTop=top;syncScroll();findRun();
   toast('Replaced '+n+' match'+(n>1?'es':'')+' · ↶ to undo');
 }
 function edHistory(k){
@@ -1290,7 +1311,7 @@ function symInsert(c){
     ta.focus();
     if(window.getSelection().modify)window.getSelection().modify('move',c==='←'||c==='↑'?'backward':'forward',c==='←'||c==='→'?'character':'line');
     else{const p=ta.selectionStart+(c==='→'?1:c==='←'?-1:0);ta.setSelectionRange(p,p)}
-    return;
+    revealCaret();return;
   }
   ins(ta,c==='⇥'?'  ':c,ta.selectionStart,ta.selectionEnd);
 }
@@ -1326,7 +1347,7 @@ function edInput(e){
       else if(ch==='/'&&v[ta.selectionStart-2]==='<')autoSlash(ta);
     }
   }
-  ed.prev=ta.value;paintSoon();
+  ed.prev=ta.value;paintSoon();revealCaret();
   if($('#find').classList.contains('on')){clearTimeout(ed.ft);ed.ft=setTimeout(()=>findRun(),150)}
   clearTimeout(ed.dt);ed.dt=setTimeout(saveDraft,600);
   sugLater();
@@ -1344,12 +1365,12 @@ document.addEventListener('click',e=>{
   const ao=e.target.closest('#out a[data-o]');
   if(ao){e.preventDefault();const u=ao.href,nm=decodeURIComponent(u.split(/[?#]/)[0].split('/').pop());if(kind(nm)||IMG.test(ext(nm)))openUrl(u);else window.open(u,'_blank','noopener');return}
   const al=e.target.closest('#out a[href^="#"]');
-  if(al){e.preventDefault();let f=al.getAttribute('href').slice(1);try{f=decodeURIComponent(f)}catch(_){}const t=document.getElementById('h-'+f.toLowerCase().replace(/\s/g,'-'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(al){e.preventDefault();let f=al.getAttribute('href').slice(1);try{f=decodeURIComponent(f)}catch(_){}const t=document.getElementById('h-'+f.toLowerCase().replace(/\s/g,'-'));if(t)t.scrollIntoView({behavior:smooth(),block:'start'});return}
   const a=e.target.closest('[data-a]');if(!a)return;
   const k=a.dataset.a,id=a.dataset.id;
   if(uiClick(k,a,id)||proClick(k,a))return;
   if(k==='copy'){const c=a.closest('.cb').querySelector('code').textContent;copyText(c).then(ok=>{a.innerHTML=ok?IC_OK:IC_COPY;a.style.color=ok?'var(--s)':'';if(!ok)toast('Copy failed');setTimeout(()=>{a.innerHTML=IC_COPY;a.style.color=''},1800)})}
-  else if(k==='go'){const t=document.getElementById(id);if(t){if(innerWidth<900)setSb(false);t.scrollIntoView({behavior:'smooth',block:'start'})}}
+  else if(k==='go'){const t=document.getElementById(id);if(t){if(innerWidth<900)setSb(false);t.scrollIntoView({behavior:smooth(),block:'start'})}}
   else if(k==='sort'){const i=+a.dataset.c;CS.dir=CS.c===i?-CS.dir:1;CS.c=i;csvRender()}
   else if(k==='url')openUrl($('#url').value);
   else if(k==='cd')ls(a.dataset.p);
@@ -1399,7 +1420,7 @@ document.addEventListener('change',e=>{
   const kb=()=>setTimeout(edSize,60);
   ['#edta','#fnd','#rpl'].forEach(s=>{$(s).addEventListener('focus',kb);$(s).addEventListener('blur',kb)});
   if(window.visualViewport)visualViewport.addEventListener('resize',edSize);
-  if(window.ResizeObserver)new ResizeObserver(()=>{if(ed){syncScroll();findPaint()}}).observe($('#edwrap'));
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(ed){syncScroll();findPaint()}}).observe($('#edbox'));
   const grip=box.querySelector('.grip');
   grip.addEventListener('pointerdown',e=>{
     e.preventDefault();grip.setPointerCapture(e.pointerId);
