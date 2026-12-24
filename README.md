@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.6.0-c5ee34?style=flat-square" alt="version 1.6.0">
+  <img src="https://img.shields.io/badge/version-1.7.0-c5ee34?style=flat-square" alt="version 1.7.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/android-Termux-9b7bf7?style=flat-square" alt="Android with Termux">
@@ -71,7 +71,7 @@ No git? Download the zip from [Releases](https://github.com/nexterade/hikari-vie
 
 - Night, light or auto mode, accent themes and a custom color.
 - Pick the app font and the editor font, or add your own font file.
-- Moving circuit lines in the theme color, everywhere, on Home only, or off.
+- Background effects in the theme color: particles, circuit lines, aurora, waves, snow, rain, matrix, synthwave, CRT, shapes, fog and stars. Show them everywhere, on Home only, or not at all.
 - An animated Home header.
 
 ### Write

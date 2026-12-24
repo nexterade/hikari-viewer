@@ -2,6 +2,15 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.7.0] - 2026-12-24
+
+### Added
+- Twelve background effects in Settings, Background: particles, circuit lines, aurora, waves, snow, rain, matrix rain, synthwave grid, CRT / VHS, floating shapes, fog and starfield.
+- Parallax when scrolling, and particles that react to touch.
+
+### Changed
+- Particles are the default effect instead of circuit lines.
+
 ## [1.6.0] - 2026-12-24
 
 ### Added
