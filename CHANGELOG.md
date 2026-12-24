@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.3.1] - 2026-12-24
+
+### Changed
+- The night (dark) theme is now the default. The saved theme is reset to dark once after updating; ◐ still switches to auto or light.
+- README redesigned, with a banner and new night-theme screenshots.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added

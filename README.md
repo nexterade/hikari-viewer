@@ -1,15 +1,79 @@
-# HIKARI ./VIEWER
+<p align="center">
+  <img src="docs/banner.png" alt="HIKARI ./VIEWER" width="100%">
+</p>
 
-A file viewer and editor that runs in your phone's browser, served from your own device with Termux. No account, no upload, no build step.
+<p align="center">
+  <b>A file viewer and editor that lives on your own phone.</b><br>
+  Served by Termux, opened in your browser. No account, no upload, no build step.
+</p>
 
-![Home](docs/home.png) ![Editor](docs/editor.png)
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.3.1-c5ee34?style=flat-square" alt="version 1.3.1">
+  <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
+  <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
+  <img src="https://img.shields.io/badge/android-Termux-9b7bf7?style=flat-square" alt="Android with Termux">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#supported-formats">Formats</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+## Quick start
+
+```sh
+pkg install python git
+termux-setup-storage          # once, to reach your phone's files
+git clone https://github.com/nexterade/hikari-viewer
+cd hikari-viewer
+sh install.sh                 # creates the `hikari-viewer` command
+hikari-viewer
+```
+
+No git? Download the zip from [Releases](https://github.com/nexterade/hikari-viewer/releases), unpack it and run `sh install.sh` inside the folder. With Termux:Widget the installer also adds a home-screen shortcut. Run `install.sh` again if you move the folder.
+
+## Screenshots
+
+| Read | Write | Manage |
+|:---:|:---:|:---:|
+| <img src="docs/viewer.png" alt="Markdown viewer" width="250"> | <img src="docs/editor.png" alt="Editor with format buttons" width="250"> | <img src="docs/files.png" alt="File manager" width="250"> |
+| Markdown, tables, code | Format buttons on selection | Search, sort, move, trash |
+
+| Home | Office files | Command palette |
+|:---:|:---:|:---:|
+| <img src="docs/home.png" alt="Home" width="250"> | <img src="docs/office.png" alt="Spreadsheet viewer" width="250"> | <img src="docs/palette.png" alt="Command palette" width="250"> |
+| Status at a glance | Word, Excel, PowerPoint | Every action, one search |
+
+<details>
+<summary>Wide screen</summary>
+
+![Desktop layout](docs/desktop.png)
+
+</details>
 
 ## Features
 
-- **Reads** Markdown (with Mermaid), CSV/TSV, JSON, HTML, YAML, XML, text, code and images.
-- **File manager:** search, sort, new file / folder, rename, move, copy, trash.
-- **Editor:** find & replace with regex, syntax color schemes, word completion, format buttons for selected text, command palette, go to symbol, line operations, preview, compare with saved, zen mode, autosave.
-- **Keeps your work:** drafts are rescued if the tab closes; deleting only moves files to `.hikari-trash`.
+### Read
+
+- Markdown with Mermaid, CSV/TSV, JSON, HTML, YAML, XML, text, code and images.
+- PDF, Office, EPUB and comics, see [Supported formats](#supported-formats).
+- Tabs, outline, reading position, zoom, night / light / auto theme.
+
+### Write
+
+- Find and replace with regex, syntax color schemes, go to line or symbol.
+- Word completion in a docked or floating box.
+- Format buttons for selected text: bold, italic, link, headings, lists and more.
+- Line operations, preview, compare with saved, zen mode, autosave.
+
+### Manage
+
+- Browse phone folders, search by name or inside files, sort.
+- New file or folder, rename, move, copy, trash.
+- Drafts are rescued if the tab closes. Deleting only moves files to `.hikari-trash`.
 
 ## Supported formats
 
@@ -24,19 +88,6 @@ A file viewer and editor that runs in your phone's browser, served from your own
 
 These are read-only. Not supported: old `.doc` `.xls` `.ppt`, password-protected Office files, CBR/RAR, MOBI/AZW3. The new viewers need a recent browser.
 
-## Install (Android + Termux)
-
-```sh
-pkg install python
-termux-setup-storage          # once, to reach your phone's files
-git clone https://github.com/nexterade/hikari-viewer
-cd hikari-viewer
-sh install.sh                 # creates the `hikari-viewer` command
-hikari-viewer
-```
-
-Or download the zip from [Releases](https://github.com/nexterade/hikari-viewer/releases), unpack it and run `sh install.sh` inside the folder. If you use Termux:Widget, the installer also adds a home-screen shortcut. Run `install.sh` again if you move the folder.
-
 ## Run anywhere with Python 3
 
 ```sh
@@ -48,13 +99,9 @@ The default root is `~/storage/shared` if it exists, otherwise the current folde
 
 Without the server you can still open `index.html` to view files and paste text, but folder browsing and saving to disk need `serve.py`.
 
-## New file
-
-Tap **＋** in the top bar, **＋ New file** in the sidebar or on Home. With the server running, the file is created in the folder you are browsing. Without it, the file lives only in the browser.
-
 ## Privacy and security
 
-Files stay on your device. The network is used only when you open a URL, when a page you view links to remote content, or as a fallback if a file in `lib/` is missing (loaded from a CDN).
+Files stay on your device. The network is used only when you open a URL, when a page you view links to remote content (such as the badges above), or as a fallback if a file in `lib/` is missing (loaded from a CDN).
 
 The server has no password and is meant for your own device only. Read [SECURITY.md](SECURITY.md).
 
@@ -68,6 +115,8 @@ Tested with Chrome at phone and desktop sizes. Android devices and browsers vary
 python -m unittest discover -s tests -v
 ```
 
+When you bump the version, update `VERSION`, `const VERSION` in `index.html`, the CHANGELOG and the README badge.
+
 ## License
 
-MIT, see [LICENSE](LICENSE). Bundled libraries: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+MIT, see [LICENSE](LICENSE). Bundled libraries: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
