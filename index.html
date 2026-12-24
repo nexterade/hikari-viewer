@@ -254,6 +254,36 @@ body.zen main{padding-top:40px}
 #sb,#pall,#pvb,#st .box,#edsug .ls{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #path{font:11px/1.4 ui-monospace,monospace;color:var(--mut);overflow-wrap:anywhere;margin:0 0 6px;cursor:pointer}#path:empty{display:none}
 .sg .newf{grid-column:1/-1;background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+.ic.pdf{color:#dc2626}
+.rd-note{color:var(--mut);font-size:.9em}
+.rd-doc img,.rd-slide img{max-width:100%;height:auto}
+.rd-doc p{white-space:pre-wrap}.rd-doc p.rd-empty{height:.6em;margin:0}
+.rd-doc a.rd-jump{cursor:pointer;color:var(--ac);text-decoration:underline}
+.rd-break{display:block;border-top:1px dashed var(--bd);margin:1.4em 0}
+.rd-merged{border-top:0!important}
+.rd-foot{font-size:.85em;color:var(--mut)}
+.rd-foot-nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0}
+#tools select{max-width:46vw}
+.rd-bar{display:contents}
+.rd-sheet{overflow:auto;max-height:75vh;border:1px solid var(--bd);border-radius:8px}
+.rd-sheet table{border-collapse:collapse;font-size:13px;margin:0}
+.rd-sheet th,.rd-sheet td{border:1px solid var(--bd);padding:4px 8px;min-width:44px;max-width:280px;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top}
+.rd-sheet th{background:var(--code);color:var(--mut);font-weight:600;text-align:center}
+.rd-sheet tr:first-child th{position:sticky;top:0;z-index:2}
+.rd-sheet td.num{text-align:right;white-space:nowrap}
+.rd-slide{border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:10px 14px;margin:0 0 12px;white-space:pre-wrap}
+.rd-slide small{display:block;color:var(--mut)}
+.rd-doc ul,.rd-doc ol{padding-left:1.6em}
+#out{min-width:0}
+.rd-pages,.rd-strip{margin:0 auto}
+.rd-page{background:#fff;box-shadow:0 1px 6px #0003;margin:0 0 10px}
+.rd-page canvas{display:block;width:100%;height:100%}
+.rd-img{aspect-ratio:2/3;background:var(--code)}.rd-img.ok{background:none}
+#out .rd-img img{display:block;width:100%;height:auto;margin:0;border-radius:0;cursor:default;max-width:none}
+.rd-single{text-align:center;cursor:pointer;min-height:60vh;-webkit-tap-highlight-color:transparent;user-select:none}
+#out .rd-single img{max-width:100%;height:auto;margin:0;cursor:pointer}
+#out:has(.rd-pages,.rd-strip){overflow-x:auto}
+#tools.rd-sticky{position:sticky;top:var(--hh,90px);z-index:5;background:var(--bg);padding:6px 0}
 </style>
 </head>
 <body>
@@ -334,6 +364,7 @@ body.zen main{padding-top:40px}
 <div id="pal"><div class="box"><input id="palq" autocapitalize="off" autocomplete="off" spellcheck="false"><div id="pall"></div></div></div>
 <button id="zx" data-a="zenoff">Exit zen</button>
 <button id="up" data-a="top" aria-label="Back to top">↑</button>
+<script src="reader.js"></script>
 <script>
 const $=s=>document.querySelector(s),R=document.documentElement;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -342,7 +373,9 @@ const IC_COPY='<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColo
 const IC_OK='<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>';
 const EXT={md:'md',markdown:'md',mdx:'md',csv:'csv',tsv:'csv',json:'json',html:'html',htm:'html'};
 const CODE={yaml:'yaml',yml:'yaml',toml:'ini',ini:'ini',cfg:'ini',conf:'ini',properties:'properties',env:'bash',xml:'xml',plist:'xml',vue:'xml',log:'plaintext',txt:'plaintext',text:'plaintext',srt:'plaintext',rst:'plaintext',jsonl:'json',ndjson:'json',js:'javascript',mjs:'javascript',cjs:'javascript',jsx:'javascript',ts:'typescript',tsx:'typescript',py:'python',sh:'bash',bash:'bash',zsh:'bash',css:'css',scss:'scss',less:'less',java:'java',kt:'kotlin',c:'c',h:'c',cpp:'cpp',hpp:'cpp',cs:'csharp',go:'go',rs:'rust',php:'php',rb:'ruby',sql:'sql',lua:'lua',swift:'swift',dart:'dart',r:'r',tex:'latex',diff:'diff',patch:'diff',dockerfile:'dockerfile',makefile:'makefile',gradle:'gradle',gitignore:'plaintext',lock:'plaintext'};
-const kind=n=>{const e=ext(n);return EXT[e]?{type:EXT[e]}:CODE[e]?{type:'code',lang:CODE[e]}:null};
+const BIN={pdf:'pdf',docx:'docx',xlsx:'xlsx',xlsm:'xlsx',pptx:'pptx',epub:'epub',cbz:'comic',zip:'comic'};
+const isBin=t=>Object.values(BIN).includes(t);
+const kind=n=>{const e=ext(n);return BIN[e]?{type:BIN[e],bin:true}:EXT[e]?{type:EXT[e]}:CODE[e]?{type:'code',lang:CODE[e]}:null};
 const bdg=n=>(ext(n)||'TXT').toUpperCase().slice(0,4);
 const IMG=/^(png|jpe?g|gif|webp|svg|bmp|avif)$/;
 const ext=n=>(n.split('.').pop()||'').toLowerCase();
@@ -361,7 +394,7 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='l
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true};
+const DEF={zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('hv-set'))}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
@@ -398,7 +431,7 @@ async function commit(ds,a){
   let first;
   for(const d of ds){
     const old=hist.find(h=>(h.key||h.name)===(d.key||d.name));
-    const rec={id:old?old.id:uid(),name:d.name,type:d.type,text:d.text,size:d.text.length,time:Date.now(),setId:sid||(old&&old.setId)||null,baseUrl:d.baseUrl||null,key:d.key||null,lang:d.lang||null,src:d.src||null};
+    const rec={id:old?old.id:uid(),name:d.name,type:d.type,text:d.text||'',blob:d.blob||null,size:d.size??(d.text||'').length,time:Date.now(),setId:sid||(old&&old.setId)||null,baseUrl:d.baseUrl||null,key:d.key||null,lang:d.lang||null,src:d.src||null};
     if(old)hist.splice(hist.indexOf(old),1);
     hist.unshift(rec);safe(put('docs',rec));first=first||rec.id;
   }
@@ -410,7 +443,8 @@ async function addFiles(files){
   const hasHtml=files.some(f=>EXT[ext(f.name)]==='html');
   for(const f of files){
     const e=ext(f.name),n=f.name.toLowerCase(),k=kind(f.name);
-    if(k&&!((e==='css'||e==='js')&&hasHtml))ds.push({name:f.name,type:k.type,lang:k.lang,text:await rd(f)});
+    if(k&&k.bin)ds.push({name:f.name,type:k.type,blob:f,size:f.size});
+    else if(k&&!((e==='css'||e==='js')&&hasHtml))ds.push({name:f.name,type:k.type,lang:k.lang,text:await rd(f)});
     else if(IMG.test(e))imgs.push({name:f.name,n,url:await rd(f,1)});
     else if(e==='css'||e==='js')a[n]=await rd(f);
     else unk.push(f);
@@ -424,7 +458,7 @@ async function addFiles(files){
 }
 /* UI */
 const ago=t=>new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
-const kb=n=>n<1024?n+' B':(n/1024).toFixed(n<10240?1:0)+' KB';
+const kb=n=>n>=1048576?(n/1048576).toFixed(n<10485760?1:0)+' MB':n<1024?n+' B':(n/1024).toFixed(n<10240?1:0)+' KB';
 function setHH(){R.style.setProperty('--hh',((parseInt(getComputedStyle(R).paddingTop)||0)+$('#top').offsetHeight)+'px')}
 /* icons */
 const svg=(b,c)=>'<svg class="ic '+c+'" viewBox="0 0 24 24" aria-hidden="true">'+b+'</svg>';
@@ -437,7 +471,7 @@ function fileIc(n){
   const e=ext(n),k=kind(n);
   if(IMG.test(e))return IC_PIC;
   if(!k)return pageIc('?','no',1);
-  const c=k.type==='md'||k.lang==='plaintext'?'doc':k.type==='html'||k.lang==='xml'?'web':k.type==='json'||k.type==='csv'||/^(yaml|ini|properties|sql)$/.test(k.lang||'')?'data':'src';
+  const c=k.bin?(k.type==='pdf'?'pdf':k.type==='xlsx'?'data':k.type==='comic'?'pic':k.type==='pptx'?'web':'doc'):k.type==='md'||k.lang==='plaintext'?'doc':k.type==='html'||k.lang==='xml'?'web':k.type==='json'||k.type==='csv'||/^(yaml|ini|properties|sql)$/.test(k.lang||'')?'data':'src';
   return pageIc(e.toUpperCase().slice(0,4),c);
 }
 const item=(o)=>'<div class="it'+(o.cls||'')+'" data-a="'+o.a+'" '+o.attr+'>'+o.icon+'<span class="nm">'+o.name+(o.meta?'<small>'+o.meta+'</small>':'')+'</span>'+(o.x||'')+'</div>';
@@ -462,15 +496,15 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 function renderHome(){
-  const size=hist.reduce((n,d)=>n+(d.type==='img'?0:d.size||0),0);
+  const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
   const feat=[['🔒','Stays on your device','Files are read in this browser or by your own local server. No account, no upload.'],
     ['📁','Real file manager','Browse phone folders through Termux, search and sort them, then save edits back.'],
     ['✍️','Writing on a phone','Word completion learns from your own files, with next-word suggestions.'],
     ['🔎','Find &amp; replace','Match case, whole word and regular expressions, with every match highlighted.'],
-    ['📖','Reads many formats','Markdown with Mermaid, CSV tables, JSON trees, HTML preview, code and images.'],
+    ['📖','Reads many formats','Markdown, PDF, Word, Excel, PowerPoint, EPUB, comics and webtoons, CSV, JSON, HTML, code and images.'],
     ['🛟','Draft rescue','Unsaved edits are kept, so a closed tab does not lose your writing.']];
   const cmp=[['No file upload','✓','Often uploads'],['Reads and saves phone folders','✓ with Termux','Usually limited'],['Markdown + table + JSON views','✓','Varies'],['Account or ads','None','Sometimes'],['Works without internet','✓ local files','Usually not']];
   $('#empty').innerHTML=
@@ -481,7 +515,7 @@ function renderHome(){
    +(hist.length?'<h2>CONTINUE WHERE YOU LEFT OFF</h2><div class="rec">'+hist.slice(0,5).map(d=>item({a:'tab',attr:'data-id="'+d.id+'"',icon:fileIc(d.name),name:esc(d.name),meta:ago(d.time)+' · '+kb(d.size)})).join('')+'</div>':'')
    +'<h2>WHY HIKARI</h2><div class="cards2">'+feat.map(f=>'<div class="card2"><i>'+f[0]+'</i><b>'+f[1]+'</b>'+f[2]+'</div>').join('')+'</div>'
    +'<h2>COMPARED WITH TYPICAL ONLINE VIEWERS</h2><table class="cmp"><tr><th></th><th>HIKARI</th><th>Typical online</th></tr>'+cmp.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>'
-   +'<h2>SUPPORTED</h2><div class="chips">'+'md csv tsv json html xml yaml toml ini txt log js ts py sh css java kt go rs php sql png jpg svg webp'.split(' ').map(x=>'<span>.'+x+'</span>').join('')+'</div>'
+   +'<h2>SUPPORTED</h2><div class="chips">'+'md pdf docx xlsx pptx epub cbz zip csv tsv json html xml yaml toml ini txt log js ts py sh css java kt go rs php sql png jpg svg webp'.split(' ').map(x=>'<span>.'+x+'</span>').join('')+'</div>'
    +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>'
    +'<p class="none ver">HIKARI ./VIEWER v'+VERSION+'</p>';
 }
@@ -528,6 +562,7 @@ function uiClick(k,a,id){
   return true;
 }
 function clearView(){
+  Reader.close();
   $('#path').textContent='';
   $('#frw').style.display='none';$('main').style.display='';$('main').className='';
   $('#empty').style.display='';$('#tools').innerHTML='';$('#out').innerHTML='';$('#sOut').innerHTML='';
@@ -707,15 +742,22 @@ async function show(id){
   const d=byId(id);if(!d)return;
   if(ed){if(ed.id===id){refresh();return}if(!leave())return}
   if(shown&&shown===active&&shown!==id)pos[shown]=scrollY;
-  shown=null;
+  shown=null;Reader.close();
   active=id;if(!open.includes(id))open.push(id);
   att=await loadSet(d.setId);
   if(active!==id)return;
   refresh();
   $('#frw').style.display='none';$('main').style.display='';
   $('#empty').style.display='none';$('#tools').innerHTML='';
-  $('main').className=d.type==='md'?'':'wide';
+  $('main').className=d.type==='md'||d.type==='docx'||d.type==='epub'?'':'wide';
   curBase=d.baseUrl||null;slugs={};toc=[];$('#sOut').innerHTML='';
+  if(isBin(d.type)){
+    showPath();await Reader.show(d,$('#out'),$('#tools'));
+    if(active!==id||ed)return;
+    if(d.type==='docx')outline();
+    if(d.type==='docx'||d.type==='xlsx'||d.type==='pptx'){scrollTo(0,restoreY||pos[id]||0)}
+    restoreY=0;shown=id;return;
+  }
   if(d.type==='md'){$('#out').innerHTML=md(d.text);outline()}
   else if(d.type==='csv')csv(d);
   else if(d.type==='json')json(d);
@@ -723,7 +765,7 @@ async function show(id){
   else if(d.type==='img')imgDoc(d);
   else html(d);
   if(d.src&&d.type!=='img')$('#tools').insertAdjacentHTML('afterbegin','<button data-a="reload">↻ Reload</button>');
-  if(d.type!=='img'&&d.type!=='html')$('#tools').insertAdjacentHTML('afterbegin','<button data-a="edit">✎ Edit</button>');
+  if(d.type!=='img'&&d.type!=='html'&&!isBin(d.type))$('#tools').insertAdjacentHTML('afterbegin','<button data-a="edit">✎ Edit</button>');
   if(d.type==='md'){const w=(d.text.match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)||[]).length;$('#tools').insertAdjacentHTML('beforeend','<span class="m">'+w.toLocaleString('en-US')+' words · '+Math.max(1,Math.round(w/220))+' min read</span>')}
   adapt();syncCv();scrollTo(0,restoreY||pos[id]||0);restoreY=0;shown=id;showPath();
   if(d.type==='md')runMM();
@@ -778,13 +820,21 @@ async function openUrl(u){
   if(innerWidth<900)setSb(false);
   try{
     if(IMG.test(ext(last)))return await commit([{name,key:path,src:u,type:'img',text:u}],Object.create(null));
+    const k=kind(last)||{type:'md'};
+    if(k.bin){
+      const item=lastLs&&lastLs.items.find(x=>fileUrl(x.p)===u),local=u.startsWith(location.origin+'/f/');
+      let blob=null,size=item?item.s:0;
+      if(!local){const r=await fetch(u);if(!r.ok)throw new Error(r.status);blob=await r.blob();size=blob.size}
+      return await commit([{name,key:path,src:u,type:k.type,blob,size}],Object.create(null));
+    }
     const r=await fetch(u);if(!r.ok)throw new Error(r.status);
-    const text=await r.text(),k=kind(last)||{type:'md'};
+    const text=await r.text();
     await commit([{name,key:path,src:u,type:k.type,lang:k.lang,text,baseUrl:path.slice(0,path.lastIndexOf('/')+1)}],Object.create(null));
   }catch(err){toast('Could not fetch that URL (check the link; the host must allow CORS)')}
 }
 async function reloadDoc(){
   const d=byId(active);if(!d||!d.src)return;
+  if(isBin(d.type)){d.blob=null;await show(d.id);return}
   try{
     const r=await fetch(d.src,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
     const text=await r.text();
@@ -935,7 +985,7 @@ function edSet(t){
   ta.value=ed.orig;edUi();countWords();paint();
 }
 function startEdit(){
-  const d=byId(active);if(!d||d.type==='img')return;
+  const d=byId(active);if(!d||d.type==='img'||isBin(d.type))return;
   if(innerWidth<900)setSb(false);
   if(shown===d.id)pos[d.id]=scrollY;
   shown=null;
@@ -1504,7 +1554,7 @@ async function openPath(p,line){
   if(ed&&!leave())return;
   if(supported(p.split('/').pop()))await openUrl(fileUrl(p));else await openOther(p);
   const d=byId(active);
-  if(line&&d&&d.src===fileUrl(p)&&d.type!=='img'){startEdit();gotoLine(line)}
+  if(line&&d&&d.src===fileUrl(p)&&d.type!=='img'&&!isBin(d.type)){startEdit();gotoLine(line)}
 }
 async function apiFind(q,mode){
   const r=await fetch('api/find?q='+encodeURIComponent(q)+'&mode='+mode,{cache:'no-store'});
@@ -1727,9 +1777,10 @@ function askName(msg,def){
   return v;
 }
 async function newFile(){
-  if(!SRV||!SRV.w){if(ed&&!leave())return;const n=askName('New file name:','catatan.md');if(!n)return;const k=kind(n)||{type:'code',lang:'plaintext'};if(innerWidth<900)setSb(false);await commit([{name:n,key:'new:'+uid(),type:k.type,lang:k.lang,text:''}],Object.create(null));return startEdit()}
+  if(!SRV||!SRV.w){if(ed&&!leave())return;const n=askName('New file name:','catatan.md');if(!n)return;let k=kind(n);if(k&&k.bin)return toast('This type cannot be created here');k=k||{type:'code',lang:'plaintext'};if(innerWidth<900)setSb(false);await commit([{name:n,key:'new:'+uid(),type:k.type,lang:k.lang,text:''}],Object.create(null));return startEdit()}
   if(ed&&!leave())return;
   const n=askName('New file in /'+here()+':','catatan.md');if(!n)return;
+  if(BIN[ext(n)])return toast('This type cannot be created here');
   const p=joinP(here(),n);
   try{await post(p,'','new')}catch(e){return toast(e.status===409?'That name already exists':'Failed: '+e.message)}
   const k=kind(n)||{type:'code',lang:'plaintext'},src=fileUrl(p);

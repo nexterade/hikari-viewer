@@ -2,6 +2,13 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.1.0] - 2026-12-24
+
+### Added
+- Read-only viewers for PDF, Word (.docx), Excel (.xlsx, .xlsm), PowerPoint (.pptx), EPUB, and comics / webtoons (.cbz, .zip).
+- PDF and comic reading remembers the last page; zoom; webtoon strip or page-by-page mode, with manga direction.
+- A .zip without pictures shows its file list.
+
 ## [1.0.0] - 2026-12-24
 
 First public release.

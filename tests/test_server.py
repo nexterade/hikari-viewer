@@ -84,6 +84,12 @@ class ServerTest(unittest.TestCase):
             self.assertTrue(r.getheader('Content-Security-Policy', '').startswith('sandbox'))
         self.assertIsNone(self.req('GET', '/')[1].getheader('Content-Security-Policy'))
 
+    def test_viewer_files_have_script_types(self):
+        for path in ('/reader.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
+            status, r, _ = self.req('GET', path)
+            self.assertEqual(status, 200)
+            self.assertTrue(r.getheader('Content-Type').startswith('text/javascript'), path)
+
     def test_version_matches_everywhere(self):
         with open(os.path.join(APP, 'index.html'), encoding='utf-8') as f:
             shown = re.search(r"const VERSION='([^']+)'", f.read()).group(1)

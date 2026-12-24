@@ -2,6 +2,11 @@
 
 The files in `lib/` are bundled minified builds. They keep their own licenses.
 
+## PDF.js 6.2.108 (`lib/pdfjs/`) — Apache-2.0
+https://github.com/mozilla/pdf.js
+
+Full license text: `lib/pdfjs/LICENSE`. The `cmaps`, `standard_fonts` and `wasm` folders carry their own license files.
+
 ## highlight.js 11.9.0 (`lib/highlight.min.js`) — BSD-3-Clause
 https://github.com/highlightjs/highlight.js
 

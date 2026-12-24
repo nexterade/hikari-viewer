@@ -40,7 +40,7 @@ TRASH = '.hikari-trash'
 SKIP_DIRS = {'node_modules', '__pycache__', 'Android'}
 MAX_SCAN = 30000
 MAX_GREP_FILE = 1024 * 1024
-BINARY_EXT = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.avif', '.heic', '.mp3', '.mp4', '.mkv', '.m4a',
+BINARY_EXT = {'.pdf', '.docx', '.xlsx', '.xlsm', '.pptx', '.epub', '.cbz', '.cbr', '.zip', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.avif', '.heic', '.mp3', '.mp4', '.mkv', '.m4a',
               '.wav', '.ogg', '.avi', '.mov', '.zip', '.rar', '.7z', '.gz', '.tar', '.apk', '.pdf', '.docx', '.xlsx',
               '.pptx', '.so', '.bin', '.iso', '.db', '.ttf', '.otf', '.woff', '.woff2', '.jar', '.class', '.exe'}
 
@@ -162,6 +162,9 @@ def media_scan(*paths):
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                       '': 'text/plain; charset=utf-8',
+                      '.js': 'text/javascript; charset=utf-8',
+                      '.mjs': 'text/javascript; charset=utf-8',
+                      '.wasm': 'application/wasm',
                       '.md': 'text/markdown; charset=utf-8',
                       '.csv': 'text/csv; charset=utf-8',
                       '.json': 'application/json; charset=utf-8',

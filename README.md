@@ -11,6 +11,19 @@ A file viewer and editor that runs in your phone's browser, served from your own
 - **Editor:** find & replace with regex, syntax color schemes, word completion, command palette, go to symbol, line operations, preview, compare with saved, zen mode, autosave.
 - **Keeps your work:** drafts are rescued if the tab closes; deleting only moves files to `.hikari-trash`.
 
+## Supported formats
+
+| Type | What you get |
+|---|---|
+| PDF | Pages rendered by pdf.js, zoom, go to page, copy page text. Needs `serve.py`. |
+| Word `.docx` | Headings, styles, lists, tables, pictures, footnotes. Page layout is not reproduced. |
+| Excel `.xlsx` `.xlsm` | Sheets as tables with merged cells, dates and percents. Formulas show their saved result; charts are not shown. Up to 2000 rows × 100 columns per sheet. |
+| PowerPoint `.pptx` | Text, tables, pictures and notes per slide. Layout is not reproduced. |
+| EPUB | Chapters, contents list, pictures. Books with DRM do not open. |
+| Comics / webtoon `.cbz` `.zip` | Continuous strip or single pages, comic or manga direction. |
+
+These are read-only. Not supported: old `.doc` `.xls` `.ppt`, password-protected Office files, CBR/RAR, MOBI/AZW3. The new viewers need a recent browser.
+
 ## Install (Android + Termux)
 
 ```sh
