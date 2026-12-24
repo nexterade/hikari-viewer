@@ -359,8 +359,25 @@ label.btn:not(.main){background:var(--card);border-color:var(--bd);color:var(--f
 /* moving lines behind the page */
 #fx{display:none;position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none}
 #fx.on{display:block}
+/* over a document the lines stay faint so text is easy to read */
+body:not(.home) #fx{opacity:.45}
+/* Home header: emblem and glowing title */
+.emblem{width:62px;height:62px;flex:none;overflow:visible;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--ac) 55%,transparent))}
+.emblem .ring{fill:none;stroke:var(--ac);stroke-width:1.4;stroke-dasharray:28 9 6 9;opacity:.75;transform-origin:32px 32px;animation:spin 14s linear infinite}
+.emblem .orbit{fill:var(--ac);transform-origin:32px 32px;animation:spin 3.2s linear infinite reverse}
+.emblem .page{fill:var(--card);stroke:var(--ac);stroke-width:2;stroke-linejoin:round}
+.emblem .star{fill:var(--ac);transform-origin:32px 35.5px;animation:twinkle 2.6s ease-in-out infinite}
+.emblem.idle{filter:none}.emblem.idle :is(.ring,.page){stroke:var(--mut)}.emblem.idle :is(.orbit,.star){fill:var(--mut);animation:none}
+.hello h1.glow{text-transform:uppercase;letter-spacing:.06em;font-weight:800;font-family:"HV Roboto",var(--ui);
+  background:linear-gradient(100deg,var(--fg) 0 38%,var(--ac) 50%,var(--fg) 62% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 3.6s linear infinite,halo 2.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.82) rotate(0)}50%{transform:scale(1.14) rotate(90deg)}}
+@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes halo{0%,100%{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--ac) 30%,transparent))}50%{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ac) 80%,transparent))}}
+@media (prefers-reduced-motion:reduce){.emblem *,.hello h1.glow{animation:none!important}}
 /* let the lines show through the Home cards */
-body:has(#fx.on) #empty :is(.card2,.rec,.stats div,.acts2>:not(.main)){background:color-mix(in srgb,var(--card) 62%,transparent)}
+body:has(#fx.on) #empty :is(.card2,.rec,.stats div,.acts2>:not(.main)){background:color-mix(in srgb,var(--card) 91%,transparent)}
 </style>
 </head>
 <body>
@@ -375,7 +392,7 @@ body:has(#fx.on) #empty :is(.card2,.rec,.stats div,.acts2>:not(.main)){backgroun
 <div id="tabs"></div>
 </div>
 <div id="bd" data-a="menu"></div>
-<nav id="bnav" aria-label="Main"><button data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.500v-5h-5v5H4Z"/></svg><span>Home</span></button><button data-a="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg><span>Files</span></button><button data-a="newfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg><span>New</span></button><button data-a="quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg><span>Search</span></button><button data-a="palette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l5 5-5 5M12.500 17H19"/></svg><span>Commands</span></button></nav>
+<nav id="bnav" aria-label="Main"><button data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.500v-5h-5v5H4Z"/></svg><span>Home</span></button><button data-a="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg><span>Files</span></button><button data-a="newfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>New</span></button><button data-a="quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg><span>Search</span></button><button data-a="palette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l5 5-5 5M12.500 17H19"/></svg><span>Commands</span></button></nav>
 <div id="wrap">
 <aside id="sb">
 <div class="sg">
@@ -483,8 +500,9 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'home'};
-let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('hv-set'))}}catch(e){}
+const DEF={zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'ocean',custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',v:2};
+let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};
+  if(o.v!==2){S.v=2;if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
 const CSS_NAMES={default:'Default (GitHub)',monokai:'Monokai',dracula:'Dracula',nord:'Nord',solar:'Solarized light'},SUGS={dock:'Docked at the bottom',float:'Floating (draggable)',off:'Off'};
@@ -599,6 +617,10 @@ async function delFont(id){
   ['uifont','codefont'].forEach(k=>{if(S[k]===id)S[k]='system'});saveS();fontOpts();syncSet();applyFonts();
 }
 /* circuit trails: lines running along a faint grid, in the theme accent */
+const emblem=on=>'<svg class="emblem'+(on?'':' idle')+'" viewBox="0 0 64 64" aria-hidden="true">'
+  +'<circle class="ring" cx="32" cy="32" r="29"/><g class="orbit"><circle cx="32" cy="3" r="2.8"/></g>'
+  +'<path class="page" d="M21 16h15l10 10v20a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V19a3 3 0 0 1 3-3z"/>'
+  +'<path class="star" d="M32 24l3 8.5 8.5 3-8.5 3-3 8.5-3-8.5-8.5-3 8.5-3z"/></svg>';
 const FX=(()=>{
   const cv=$('#fx'),g=cv.getContext('2d'),CELL=32,calm=matchMedia('(prefers-reduced-motion: reduce)');
   let W=0,H=0,trails=[],raf=0,last=0,seen=0,color='#c5ee34',grid='#888';
@@ -674,6 +696,7 @@ const FX=(()=>{
     const home=$('#empty').style.display!=='none'&&!document.body.classList.contains('editing');
     const on=S.fxlines==='all'?!document.body.classList.contains('editing'):S.fxlines!=='off'&&home;
     cv.classList.toggle('on',on);
+    if(document.body.classList.contains('home')!==home)document.body.classList.toggle('home',home);
     cancelAnimationFrame(raf);raf=0;
     if(!on||document.hidden)return;
     size();colors();draw();
@@ -753,7 +776,7 @@ function setHH(){R.style.setProperty('--hh',((parseInt(getComputedStyle(R).paddi
 const svg=(b,c)=>'<svg class="ic '+c+'" viewBox="0 0 24 24" aria-hidden="true">'+b+'</svg>';
 const PAGE='M6 2.5h8.5L20 8v12a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Z';
 const pageIc=(label,c,dash)=>svg('<path d="'+PAGE+'" fill="currentColor" fill-opacity="'+(dash?0:.12)+'" stroke="currentColor" stroke-width="1.5"'+(dash?' stroke-dasharray="3 2"':'')+'/><path d="M14 2.5V8.5H20" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="12.2" y="17.6" text-anchor="middle"'+(label.length>3?' style="font-size:5.2px"':'')+'>'+esc(label)+'</text>',c);
-const IC_DIR=svg('<path fill="currentColor" d="M2.5 6A2 2 0 0 1 4.500 4h4.900l2.100 2.500h8A2 2 0 0 1 21.5 8.500V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z"/>','dir');
+const IC_DIR=svg('<path fill="currentColor" d="M2.5 6A2 2 0 0 1 4.500 4h4.900l2.100 2.500h8A2 2 0 0 1 21.5 8.5V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z"/>','dir');
 const IC_UP=svg('<path fill="none" stroke="currentColor" stroke-width="2" d="M12 19V6M6 11l6-6 6 6"/>','');
 const IC_PIC=svg('<rect x="3" y="4" width="18" height="16" rx="2" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="m4 18 5-5 3.500 3.500L16 13l4.500 4.500" fill="none" stroke="currentColor" stroke-width="1.5"/>','pic');
 function fileIc(n){
@@ -785,7 +808,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.5.0';
+const VERSION='1.6.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -797,7 +820,7 @@ function renderHome(){
     ['🛟','Draft rescue','Unsaved edits are kept, so a closed tab does not lose your writing.']];
   const cmp=[['No file upload','✓','Often uploads'],['Reads and saves phone folders','✓ with Termux','Usually limited'],['Markdown + table + JSON views','✓','Varies'],['Account or ads','None','Sometimes'],['Works without internet','✓ local files','Usually not']];
   $('#empty').innerHTML=
-   '<div class="hello"><span class="pulse"></span><div><h1>'+(SRV?'Ready to work':'Viewer mode')+'</h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div>'
+   '<div class="hello">'+emblem(!!SRV)+'<div><h1 class="glow">'+(SRV?'Ready to work':'Viewer mode')+'</h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div>'
    +'<div class="acts2">'
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
    +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div>'

@@ -2,6 +2,15 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.6.0] - 2026-12-24
+
+### Added
+- Animated emblem on Home in place of the status dot, and a glowing uppercase title.
+
+### Changed
+- Ocean is the default accent and moving lines show everywhere except the editor. Saved settings that still had the old defaults are moved once.
+- Home cards are less see-through; the lines are fainter over documents.
+
 ## [1.5.0] - 2026-12-24
 
 ### Added
