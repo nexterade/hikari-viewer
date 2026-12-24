@@ -100,27 +100,54 @@ def is_termux():
 
 
 def write_file(full, data):
-    """Write bytes atomically (temp file + rename); fall back to a plain write."""
-    try:
-        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(full), prefix='.hv-', suffix='.tmp')
+    """Overwrite a file in place, keeping the same file entry.
+
+    Replacing it with a renamed temp file can leave Android's media database with the
+    old size, and apps then fail to read or upload it. A safety copy is written first
+    and only removed once the real file is complete."""
+    backup = None
+    if os.path.isfile(full):
+        fd, backup = tempfile.mkstemp(dir=os.path.dirname(full), prefix='.hv-', suffix='.bak')
         try:
-            with os.fdopen(fd, 'wb') as f:
-                f.write(data)
-            if os.path.exists(full):
-                try:
-                    shutil.copymode(full, tmp)
-                except OSError:
-                    pass
-            os.replace(tmp, full)
+            with os.fdopen(fd, 'wb') as f, open(full, 'rb') as old:
+                shutil.copyfileobj(old, f)
         except BaseException:
-            try:
-                os.unlink(tmp)
-            except OSError:
-                pass
+            os.unlink(backup)
             raise
-    except OSError:
+    try:
         with open(full, 'wb') as f:
             f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+    except BaseException:
+        if backup:          # put the old content back
+            try:
+                shutil.copyfile(backup, full)
+                os.unlink(backup)
+            except OSError:
+                pass        # the .hv-*.bak file stays next to it for manual recovery
+        raise
+    if backup:
+        try:
+            os.unlink(backup)
+        except OSError:
+            pass
+    media_scan(full)
+
+
+def media_scan(*paths):
+    """Ask Android to re-read files we changed (needs the termux-api package and app)."""
+    tool = shutil.which('termux-media-scan')
+    if not tool or not is_termux():
+        return
+
+    def run():
+        try:
+            subprocess.run([tool, *paths], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    threading.Thread(target=run, daemon=True).start()
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -254,6 +281,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if os.path.lexists(dst):
                     return self.send_json(409, {'error': 'That name already exists'})
                 os.rename(src, dst)
+                media_scan(src, dst)
                 return self.send_json(200, {'ok': True})
             if op == 'trash':
                 bin_dir = os.path.join(ROOT, TRASH)
@@ -289,7 +317,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                           's': 0 if d else st.st_size, 'm': st.st_mtime})
         items.sort(key=lambda x: (not x['d'], x['n'].lower()))
         self.send_json(200, {'path': rel, 'parent': rel.rsplit('/', 1)[0] if '/' in rel else '',
-                             'items': items, 'w': not READONLY})
+                             'items': items, 'root': ROOT, 'w': not READONLY})
 
 
 # ---- browser -----------------------------------------------------------

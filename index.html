@@ -127,7 +127,7 @@ body.editing.kb #top{display:none}
 #edbar .acts{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 4px;scrollbar-width:none}
 #edbar .acts button{flex:none;white-space:nowrap}
 #edbar .meta{display:flex;justify-content:space-between;gap:8px;padding:0 10px 4px;color:var(--mut);font-size:11px;white-space:nowrap}
-#edn{font-family:ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#edn{font-family:ui-monospace,monospace;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;cursor:pointer}
 #find{display:none;padding:6px 10px;border-bottom:1px solid var(--bd);background:var(--card)}
 #find.on{display:block}
 #find .r{display:flex;gap:5px;align-items:center;margin:2px 0}
@@ -252,6 +252,7 @@ body.zen #edsug.off{display:none}
 body.zen main{padding-top:40px}
 #sFiles .sh{flex-wrap:wrap;gap:4px}
 #sb,#pall,#pvb,#st .box,#edsug .ls{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#path{font:11px/1.4 ui-monospace,monospace;color:var(--mut);overflow-wrap:anywhere;margin:0 0 6px;cursor:pointer}#path:empty{display:none}
 </style>
 </head>
 <body>
@@ -288,12 +289,13 @@ body.zen main{padding-top:40px}
 <div id="paste"><select id="pt"><option value="md">Markdown</option><option value="csv">CSV</option><option value="json">JSON</option><option value="html">HTML</option><option value="yaml">YAML</option><option value="xml">XML</option><option value="txt">Text</option></select><textarea id="ta" placeholder="Paste text here"></textarea><button class="p" data-a="pasteok">Open</button></div>
 <main>
 <div id="empty">Tap <b>☰</b> then <b>Open file</b> to view .md .csv .json .html .yaml, code and image files.<br>To show attachments (images, css, js), select them together with the document.<br>Opened files are saved in this browser, so reloading brings them back.<br>Nothing is uploaded anywhere.</div>
+<div id="path" data-a="cpath" title="Tap to copy"></div>
 <div id="tools"></div>
 <article id="out"></article>
 </main>
 <div id="frw"><div id="hbar"><button data-a="src">View source</button><button data-a="edit">✎ Edit</button><button id="hrl" data-a="reload">↻ Reload</button><span>Running in a sandbox</span></div><iframe id="fr" sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe><pre id="src"></pre></div>
 <div id="edw">
-<div id="edbar"><div class="acts"><button class="p" data-a="esave">Save</button><button data-a="fopen">🔍 Find</button><button data-a="palette">⌘ Cmd</button><button data-a="preview">👁 Preview</button><button data-a="undo" aria-label="Undo">↶</button><button data-a="redo" aria-label="Redo">↷</button><button id="edc" data-a="ecancel">Cancel</button><button data-a="esaveas">Save as</button><button data-a="ereload">Reload file</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button data-a="settings">⚙</button></div><div class="meta"><span id="edn"></span><span id="edst"></span></div></div>
+<div id="edbar"><div class="acts"><button class="p" data-a="esave">Save</button><button data-a="fopen">🔍 Find</button><button data-a="palette">⌘ Cmd</button><button data-a="preview">👁 Preview</button><button data-a="undo" aria-label="Undo">↶</button><button data-a="redo" aria-label="Redo">↷</button><button id="edc" data-a="ecancel">Cancel</button><button data-a="esaveas">Save as</button><button data-a="ereload">Reload file</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button data-a="settings">⚙</button></div><div class="meta"><span id="edn" data-a="cpath" title="Tap to copy"></span><span id="edst"></span></div></div>
 <div id="find">
 <div class="r"><input id="fnd" placeholder="Find" enterkeyhint="search" autocapitalize="off" autocomplete="off"><span id="fcount"></span><button data-a="fprev" aria-label="Previous match">↑</button><button data-a="fnext" aria-label="Next match">↓</button><button data-a="fclose" aria-label="Close search">×</button></div>
 <div class="r"><input id="rpl" placeholder="Replace with" autocapitalize="off" autocomplete="off"><button data-a="rone">Replace</button><button data-a="rall">Replace all</button></div>
@@ -479,6 +481,17 @@ function renderHome(){
    +'<h2>SUPPORTED</h2><div class="chips">'+'md csv tsv json html xml yaml toml ini txt log js ts py sh css java kt go rs php sql png jpg svg webp'.split(' ').map(x=>'<span>.'+x+'</span>').join('')+'</div>'
    +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>';
 }
+/* where the open file lives */
+function pathOf(d){
+  const rel=srvRel(d);
+  if(rel!==null)return (SRV&&SRV.root?SRV.root.replace(/\/$/,''):'')+'/'+rel;
+  if(d.src)return d.src;
+  return d.name+' · saved in this browser only';
+}
+function showPath(){
+  const d=byId(ed?ed.id:active);if(!d)return;
+  const p=pathOf(d);$('#path').textContent=ed?'':p;if(ed)$('#edn').textContent=p;
+}
 function goHome(){
   if(!leave())return;
   if(shown&&shown===active)pos[shown]=scrollY;
@@ -488,6 +501,7 @@ function goHome(){
 /* clicks added in this version; returns true when handled */
 function uiClick(k,a,id){
   if(k==='home')goHome();
+  else if(k==='cpath'){const d=byId(ed?ed.id:active);if(d)copyText(pathOf(d)).then(ok=>toast(ok?'Path copied':'Copy failed'))}
   else if(k==='top')scrollTo({top:0,behavior:smooth()});
   else if(k==='browse')setSb(true);
   else if(k==='fold'){S.fold={...S.fold,[id]:!S.fold[id]};saveS();refresh();renderLs()}
@@ -510,6 +524,7 @@ function uiClick(k,a,id){
   return true;
 }
 function clearView(){
+  $('#path').textContent='';
   $('#frw').style.display='none';$('main').style.display='';$('main').className='';
   $('#empty').style.display='';$('#tools').innerHTML='';$('#out').innerHTML='';$('#sOut').innerHTML='';
   $('#edw').classList.remove('on');document.body.classList.remove('editing');shown=null;
@@ -706,7 +721,7 @@ async function show(id){
   if(d.src&&d.type!=='img')$('#tools').insertAdjacentHTML('afterbegin','<button data-a="reload">↻ Reload</button>');
   if(d.type!=='img'&&d.type!=='html')$('#tools').insertAdjacentHTML('afterbegin','<button data-a="edit">✎ Edit</button>');
   if(d.type==='md'){const w=(d.text.match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)||[]).length;$('#tools').insertAdjacentHTML('beforeend','<span class="m">'+w.toLocaleString('en-US')+' words · '+Math.max(1,Math.round(w/220))+' min read</span>')}
-  adapt();syncCv();scrollTo(0,restoreY||pos[id]||0);restoreY=0;shown=id;
+  adapt();syncCv();scrollTo(0,restoreY||pos[id]||0);restoreY=0;shown=id;showPath();
   if(d.type==='md')runMM();
   if(d.type==='md'||d.type==='code')runHL();
 }
@@ -795,7 +810,7 @@ async function ls(p,quiet){
     const r=await fetch('api/ls?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
     const j=await r.json();
     try{localStorage.setItem('hv-fp',JSON.stringify(j.path))}catch(e){}
-    SRV={w:!!j.w};if(!lastLs||lastLs.path!==j.path)lsQ='';lastLs=j;renderLs();if(!active)renderHome();
+    SRV={w:!!j.w,root:j.root};if(!lastLs||lastLs.path!==j.path)lsQ='';lastLs=j;renderLs();if(!active)renderHome();else showPath();
   }catch(e){if(!quiet)toast('Could not open that folder')}
 }
 let lsQ='';
@@ -924,7 +939,7 @@ function startEdit(){
   ed={id:d.id,lines:[]};$('#edhlc').textContent='';
   $('main').style.display='none';$('#frw').style.display='none';$('#empty').style.display='none';
   $('#edw').classList.add('on');document.body.classList.add('editing');
-  $('#edn').textContent=d.name;edLayout();edSet(d.text);
+  showPath();edLayout();edSet(d.text);
   if(draft!==null&&draft!==ed.orig){
     if(confirm('There is an unsaved draft of this file. Restore it?')){$('#edta').value=draft;ed.dirty=true;ed.prev=draft;edUi();countWords();paint()}
     else dropDraft(d.id);
