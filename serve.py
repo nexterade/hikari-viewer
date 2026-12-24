@@ -25,6 +25,15 @@ APP = os.path.dirname(os.path.realpath(__file__))
 DEFAULT = os.path.expanduser('~/storage/shared')
 ROOT = os.getcwd()
 READONLY = False
+def read_version():
+    try:
+        with open(os.path.join(APP, 'VERSION'), encoding='utf-8') as f:
+            return f.read().strip() or 'unknown'
+    except OSError:
+        return 'unknown'
+
+
+VERSION = read_version()
 MAX_SAVE = 32 * 1024 * 1024
 LOCAL_HOSTS = ('localhost', '127.0.0.1', '[::1]', '::1')
 TRASH = '.hikari-trash'
@@ -176,6 +185,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header('Cache-Control', 'no-cache')
+        # Files from the browsed folder are untrusted: if one is opened directly
+        # (not through the app) it must not get the app's origin and its API.
+        if getattr(self, 'path', '').split('?', 1)[0].startswith('/f/') or \
+                urllib.parse.unquote(getattr(self, 'path', '')).startswith('/f/'):
+            self.send_header('Content-Security-Policy',
+                             'sandbox allow-scripts allow-forms allow-popups allow-modals')
         super().end_headers()
 
     # ---- helpers -------------------------------------------------------
@@ -376,6 +391,7 @@ def main():
     ap.add_argument('--no-browser', action='store_true', help='do not open the browser automatically')
     ap.add_argument('--readonly', action='store_true', help='disable saving from the editor')
     ap.add_argument('--install', action='store_true', help='create the `hikari-viewer` command and exit')
+    ap.add_argument('--version', action='version', version='HIKARI ./VIEWER ' + VERSION)
     a = ap.parse_args()
     if a.install:
         return install()
@@ -395,7 +411,7 @@ def main():
     if srv is None:
         sys.exit('Port %d is busy. Try another: hikari-viewer %s <port>' % (port, ROOT))
     url = 'http://localhost:%d/' % srv.server_address[1]
-    print('HIKARI ./VIEWER  ->  ' + url)
+    print('HIKARI ./VIEWER v%s  ->  %s' % (VERSION, url))
     print('Browsing root    ->  %s%s' % (ROOT, '  (read-only)' if READONLY else ''))
     print('Press Ctrl+C to stop.')
     if not a.no_browser:

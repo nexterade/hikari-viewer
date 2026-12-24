@@ -253,6 +253,7 @@ body.zen main{padding-top:40px}
 #sFiles .sh{flex-wrap:wrap;gap:4px}
 #sb,#pall,#pvb,#st .box,#edsug .ls{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #path{font:11px/1.4 ui-monospace,monospace;color:var(--mut);overflow-wrap:anywhere;margin:0 0 6px;cursor:pointer}#path:empty{display:none}
+.sg .newf{grid-column:1/-1;background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
 </style>
 </head>
 <body>
@@ -260,7 +261,7 @@ body.zen main{padding-top:40px}
 <div class="bar">
 <button data-a="menu" aria-label="Sidebar">☰</button>
 <div class="brand" data-a="home" role="button" tabindex="0">HIKARI <span>./VIEWER</span></div>
-<button data-a="quick" aria-label="Open file by name" title="Quick open (Ctrl+P)">🔍</button><button data-a="palette" aria-label="Commands" title="Commands (Ctrl+Shift+P)">⌘</button>
+<button data-a="newfile" aria-label="New file" title="New file">＋</button><button data-a="quick" aria-label="Open file by name" title="Quick open (Ctrl+P)">🔍</button><button data-a="palette" aria-label="Commands" title="Commands (Ctrl+Shift+P)">⌘</button>
 <button data-a="home" aria-label="Home" title="Home">⌂</button>
 </div>
 <div id="tabs"></div>
@@ -269,6 +270,7 @@ body.zen main{padding-top:40px}
 <div id="wrap">
 <aside id="sb">
 <div class="sg">
+<button class="w newf" data-a="newfile">＋ New file</button>
 <label class="btn" for="f">Open file</label>
 <label class="btn" for="fd">Open folder</label>
 <button class="w" data-a="paste">Paste text</button>
@@ -460,6 +462,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
+const VERSION='1.0.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -473,13 +476,14 @@ function renderHome(){
   $('#empty').innerHTML=
    '<div class="hero"><h1>HIKARI ./VIEWER</h1><p>Read, search and edit your files right on your phone. Private by default.</p><div class="acts">'
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
-   +'<label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div></div>'
+   +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div></div>'
    +'<div class="stats"><div><b>'+hist.length+'</b>files in history</div><div><b>'+open.length+'</b>open tabs</div><div><b>'+kb(size)+'</b>text stored</div><div><b>'+srv+'</b>local server</div></div>'
    +(hist.length?'<h2>CONTINUE WHERE YOU LEFT OFF</h2><div class="rec">'+hist.slice(0,5).map(d=>item({a:'tab',attr:'data-id="'+d.id+'"',icon:fileIc(d.name),name:esc(d.name),meta:ago(d.time)+' · '+kb(d.size)})).join('')+'</div>':'')
    +'<h2>WHY HIKARI</h2><div class="cards2">'+feat.map(f=>'<div class="card2"><i>'+f[0]+'</i><b>'+f[1]+'</b>'+f[2]+'</div>').join('')+'</div>'
    +'<h2>COMPARED WITH TYPICAL ONLINE VIEWERS</h2><table class="cmp"><tr><th></th><th>HIKARI</th><th>Typical online</th></tr>'+cmp.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>'
    +'<h2>SUPPORTED</h2><div class="chips">'+'md csv tsv json html xml yaml toml ini txt log js ts py sh css java kt go rs php sql png jpg svg webp'.split(' ').map(x=>'<span>.'+x+'</span>').join('')+'</div>'
-   +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>';
+   +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>'
+   +'<p class="none ver">HIKARI ./VIEWER v'+VERSION+'</p>';
 }
 /* where the open file lives */
 function pathOf(d){
@@ -1723,7 +1727,7 @@ function askName(msg,def){
   return v;
 }
 async function newFile(){
-  if(!SRV||!SRV.w){if(ed&&!leave())return;const n=askName('New file name:','catatan.md');if(!n)return;const k=kind(n)||{type:'code',lang:'plaintext'};await commit([{name:n,key:'new:'+uid(),type:k.type,lang:k.lang,text:''}],Object.create(null));return startEdit()}
+  if(!SRV||!SRV.w){if(ed&&!leave())return;const n=askName('New file name:','catatan.md');if(!n)return;const k=kind(n)||{type:'code',lang:'plaintext'};if(innerWidth<900)setSb(false);await commit([{name:n,key:'new:'+uid(),type:k.type,lang:k.lang,text:''}],Object.create(null));return startEdit()}
   if(ed&&!leave())return;
   const n=askName('New file in /'+here()+':','catatan.md');if(!n)return;
   const p=joinP(here(),n);

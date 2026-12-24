@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.hikari-trash/
+.hv-*.bak
+.DS_Store
+*.zip

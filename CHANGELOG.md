@@ -1,0 +1,27 @@
+# Changelog
+
+Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
+
+## [1.0.0] - 2026-12-24
+
+First public release.
+
+### Viewer
+- Markdown with Mermaid, CSV/TSV tables, JSON tree, HTML preview in a sandbox, highlighted code, images.
+- Tabs, history, drafts, light / dark / auto theme, path of the open file.
+
+### Files (local server)
+- Folder browsing with SVG icons, sorting (folders stay A–Z when sorting by date), folder search.
+- New file, new folder, rename, move, copy, move to trash.
+- Quick open and search inside files.
+
+### Editor
+- Find and replace (case, whole word, regex), color schemes, bracket match, auto pair.
+- Word completion that learns from your own files.
+- Command palette, line operations, go to line / symbol, snippets, JSON format.
+- Preview, compare with saved, zen mode, autosave, draft rescue.
+
+### Server
+- Listens on 127.0.0.1 only; `--readonly`, `--no-browser`, `--install`, `--version`.
+- Saves write in place and trigger an Android media scan, so saved files can be uploaded from other apps.
+- Files from the browsed folder are sandboxed when opened directly.
