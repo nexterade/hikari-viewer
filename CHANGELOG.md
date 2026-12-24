@@ -2,6 +2,15 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.2.0] - 2026-12-24
+
+### Changed
+- New look: neutral light / dark surfaces with a lime accent, dashboard-style Home, bottom navigation on phones.
+
+### Fixed
+- READMEs that use HTML (images, tables, `<details>`, centered blocks) now render instead of showing the tags.
+- A crafted image path can no longer inject HTML through the "attachment not found" message.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

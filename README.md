@@ -29,13 +29,13 @@ These are read-only. Not supported: old `.doc` `.xls` `.ppt`, password-protected
 ```sh
 pkg install python
 termux-setup-storage          # once, to reach your phone's files
-git clone <repository-url> hikari-viewer
+git clone https://github.com/nexterade/hikari-viewer
 cd hikari-viewer
 sh install.sh                 # creates the `hikari-viewer` command
 hikari-viewer
 ```
 
-Or download the zip from Releases, unpack it and run `sh install.sh` inside the folder. If you use Termux:Widget, the installer also adds a home-screen shortcut. Run `install.sh` again if you move the folder.
+Or download the zip from [Releases](https://github.com/nexterade/hikari-viewer/releases), unpack it and run `sh install.sh` inside the folder. If you use Termux:Widget, the installer also adds a home-screen shortcut. Run `install.sh` again if you move the folder.
 
 ## Run anywhere with Python 3
 
@@ -60,7 +60,7 @@ The server has no password and is meant for your own device only. Read [SECURITY
 
 ## Status
 
-Tested with Chrome at phone and desktop sizes. Android devices and browsers vary; please report problems in Issues.
+Tested with Chrome at phone and desktop sizes. Android devices and browsers vary; please report problems in [Issues](https://github.com/nexterade/hikari-viewer/issues).
 
 ## Development
 
