@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.13.2-c5ee34?style=flat-square" alt="version 1.13.2">
+  <img src="https://img.shields.io/badge/version-1.14.0-c5ee34?style=flat-square" alt="version 1.14.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -87,6 +87,8 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Picture properties: size, camera EXIF and GPS location.
 - Long code blocks fold.
 - Tabs with a close menu, outline, reading position, zoom.
+- Sticky info bar with words, reading time, progress and the current section.
+- One floating button (+) for Edit, Book mode, Reload, Zen mode and New file.
 
 ### Personalize
 
@@ -94,7 +96,8 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Paper textures: cream, parchment, kraft, washi, linen, notebook and more.
 - Pick the app font and the editor font, or add your own font file.
 - Background effects in the theme color: aurora (default), particles, circuit lines, waves, snow, rain, matrix, shapes, fog and stars. Show them everywhere, on Home only, or not at all.
-- An animated Home header.
+- An animated Home header with parallax, and a 3D carousel of recent files.
+- Popups and button effects that can be switched off.
 
 ### Write
 
@@ -102,6 +105,9 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Word completion in a docked or floating box.
 - Format buttons for selected text: bold, italic, link, headings, lists and more.
 - Line operations, preview, compare with saved, zen mode, autosave.
+- Line numbers with or without wrapping.
+- Insert pictures from your device into Markdown.
+- Switch tabs freely; unsaved edits stay with their tab.
 
 ### Manage
 

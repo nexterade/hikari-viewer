@@ -259,15 +259,13 @@ const Extras=(()=>{
 
   /* ---------- hook into the viewer ---------- */
   function after(d){
-    let make=null;
+    let make=null;window.hvBook=null;
     if(d.type==='img'){properties(d);make=()=>imageSource(d)}
     else if(d.type==='pdf'||d.type==='comic'){if(Reader.book())make=()=>Reader.book()}
     else if(d.type==='epub'){const c=Reader.book();if(c)make=()=>flowSource(d,c)}
     else if(['md','docx','pptx','code'].includes(d.type))make=()=>flowSource(d);
     if(!make)return;
-    const b=node('button','','📖 Book');b.type='button';b.title='Read page by page';
-    b.onclick=()=>open(make(),d);
-    $('#tools').appendChild(b);
+    window.hvBook={id:d.id,open:()=>open(make(),d)};
   }
   return{after,close,metadata,isOpen:()=>!!B};
 })();

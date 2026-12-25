@@ -2,6 +2,21 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.14.0] - 2026-12-25
+
+### Added
+- Android app: HIKARI VIEWER appears in "Open with" and "Share". Files on shared storage open in place, so saving changes the original. Other sources open as a copy in Download/HikariViewer.
+- Floating action button (+) with Edit, Book mode, Reload, Zen mode, Back to top and New file. On the dashboard it offers ways to open a file.
+- Sticky info bar: path, words, reading time, lines, modified date, reading progress and the current section (tap for a section list).
+- Insert images from the device. They are copied to an `assets` folder next to the document, or kept with the document in browser-only mode.
+- Line numbers in wrap mode, in the editor and in code files, with an on/off setting.
+- Dashboard: 3D carousel of recent files and a parallax header.
+- Popups, float and sink buttons, card hover effects, with a setting to switch the effects off.
+
+### Changed
+- Switching tabs or going Home keeps unsaved edits with their tab. A question appears only when you close or discard.
+- The Edit, Reload and Book buttons above documents moved into the floating button.
+
 ## [1.13.2] - 2026-12-25
 
 ### Changed

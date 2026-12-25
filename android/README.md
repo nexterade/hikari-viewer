@@ -57,6 +57,9 @@ Run the **apk** workflow again, uninstall the debug app once, and install the ne
 
 ## Notes
 
+- "Open with" and "Share": files on the phone's storage open in place, and saving changes the original.
+  When the sending app gives no real file (a chat attachment, a cloud app), a copy is saved in
+  `Download/HikariViewer` and opened instead.
 - The app asks for "All files access". Google Play restricts that permission; installing from GitHub is fine.
 - The server inside the app listens on `127.0.0.1` and only answers the app itself.
 - The app and the Termux version keep separate tabs, history and settings. The files are the same.
