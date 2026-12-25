@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.9.0] - 2026-12-25
+
+### Added
+- Twelve paper textures as a still background (Settings, Background), with the paper's own color or a day / night version, and three strengths.
+- Long code blocks in documents fold, with a button to show them all.
+
 ## [1.8.0] - 2026-12-25
 
 ### Added
