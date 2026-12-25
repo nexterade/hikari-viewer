@@ -28,14 +28,14 @@ label.btn,button.p{background:var(--ac);color:#fff;border-color:var(--ac);text-a
 .tab b:hover,.it b:hover{background:var(--bd)}
 #wrap{display:flex;align-items:flex-start}
 #content{flex:1;min-width:0}
-#sb{display:none;width:270px;flex:none;position:sticky;top:var(--hh,90px);height:calc(100vh - var(--hh,90px));overflow-y:auto;background:var(--card);border-right:1px solid var(--bd);padding:8px}
+#sb{display:none;width:270px;flex:none;position:sticky;top:var(--hh,90px);height:calc(100vh - var(--hh,90px));height:calc(var(--vph,100dvh) - var(--hh,90px));overflow-y:auto;background:var(--card);border-right:1px solid var(--bd);padding:8px}
 #sb.on{display:flex;flex-direction:column}
 #sf{margin-top:auto;position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:8px 4px 4px}
 .sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px;font-size:13px;color:var(--mut)}
 .sp{display:flex;gap:6px}
 #bd{display:none;position:fixed;left:0;right:0;bottom:0;top:var(--hh,90px);background:#0006;z-index:7}
 #bd.on{display:block}
-@media (max-width:899px){#sb{position:fixed;left:0;top:var(--hh,90px);bottom:0;height:auto;z-index:8;width:min(82vw,300px);box-shadow:4px 0 20px #0005}}
+@media (max-width:899px){#sb{position:fixed;left:0;top:var(--hh,90px);bottom:auto;height:calc(var(--vph,100dvh) - var(--hh,90px));z-index:8;width:min(82vw,300px);box-shadow:4px 0 20px #0005}}
 @media (min-width:900px){#bd{display:none!important}}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sg>*{text-align:center}.sg .w{grid-column:1/3}
 .sh{display:flex;justify-content:space-between;align-items:center;font:700 11px var(--ui);letter-spacing:.08em;color:var(--mut);margin:14px 6px 6px}
@@ -331,7 +331,7 @@ label.btn:not(.main){background:var(--card);border-color:var(--bd);color:var(--f
   #bnav button:active,#bnav button.on{background:var(--soft);color:var(--ac)}
   .bar button:is([data-a=newfile],[data-a=quick],[data-a=home],[data-a=palette]){display:none}
   main{padding-bottom:calc(var(--bnh) + 40px)}
-  #sb{bottom:var(--bnh)}
+  #sb{height:calc(var(--vph,100dvh) - var(--hh,90px) - var(--bnh))}
   #bd{bottom:var(--bnh)}
   #toast{bottom:calc(var(--bnh) + 12px)}
   #up{bottom:calc(var(--bnh) + 12px)}
@@ -553,9 +553,10 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'ocean',custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'particles',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,v:2};
-let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='particles';
-  if(o.v!==2){S.v=2;if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}}}catch(e){}
+const DEF={v:3,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'ocean',custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'aurora',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,v:2};
+let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
+  if(o.v!==2&&o.v!==3){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
+  if(o.v!==3){S.v=3;if(S.fxstyle==='particles')S.fxstyle='aurora'}}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
 const CSS_NAMES={default:'Default (GitHub)',monokai:'Monokai',dracula:'Dracula',nord:'Nord',solar:'Solarized light'},SUGS={dock:'Docked at the bottom',float:'Floating (draggable)',off:'Off'};
@@ -880,7 +881,7 @@ const FX=(()=>{
   function colors(){const c=getComputedStyle(R);color=c.getPropertyValue('--ac').trim()||color;grid=c.getPropertyValue('--bd').trim()||grid;
     const b=c.getPropertyValue('--bg').trim();dark=/^#[0-9a-f]{6}$/i.test(b)?lum(b)<.3:true}
   function build(force){
-    const k=EFFECTS[S.fxstyle]?S.fxstyle:'particles',w=cv.clientWidth,h=cv.clientHeight;
+    const k=EFFECTS[S.fxstyle]?S.fxstyle:'aurora',w=cv.clientWidth,h=cv.clientHeight;
     if(!w||!h||(!force&&k===key&&w===W&&h===H))return;
     W=w;H=h;key=k;E=null;cv.width=1;
     E=EFFECTS[k]();D=E.soft?1:Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;
@@ -978,6 +979,8 @@ async function addFiles(files){
 /* UI */
 const ago=t=>new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
 const kb=n=>n>=1048576?(n/1048576).toFixed(n<10485760?1:0)+' MB':n<1024?n+' B':(n/1024).toFixed(n<10240?1:0)+' KB';
+function setVPH(){const v=window.visualViewport,h=v?Math.min(innerHeight,Math.round(v.height*v.scale)):innerHeight;R.style.setProperty('--vph',h+'px')}
+addEventListener('resize',setVPH);if(window.visualViewport)visualViewport.addEventListener('resize',setVPH);setVPH();
 function setHH(){R.style.setProperty('--hh',((parseInt(getComputedStyle(R).paddingTop)||0)+$('#top').offsetHeight)+'px')}
 /* icons */
 const svg=(b,c)=>'<svg class="ic '+c+'" viewBox="0 0 24 24" aria-hidden="true">'+b+'</svg>';
@@ -1015,7 +1018,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.9.0';
+const VERSION='1.9.1';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1366,7 +1369,7 @@ async function runMM(){
   }catch(e){toast('Diagram renderer could not load (internet needed)')}
 }
 let hlP=null;
-function loadHL(){return hlP||(hlP=loadScript(['lib/highlight.min.js','https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'],'hljs').catch(e=>{hlP=null;throw e}))}
+function loadHL(){return hlP||(hlP=loadScript(['lib/highlight.min.js','https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.1/highlight.min.js'],'hljs').catch(e=>{hlP=null;throw e}))}
 async function runHL(){
   const ns=[...document.querySelectorAll('#out .cb code[data-lg],#out .cv code[data-lg]')].filter(n=>n.dataset.lg);if(!ns.length)return;
   try{const h=await loadHL();ns.forEach(n=>{const l=n.dataset.lg;if(h.getLanguage(l)&&!n.dataset.highlighted){n.className='language-'+l;h.highlightElement(n)}})}catch(e){}

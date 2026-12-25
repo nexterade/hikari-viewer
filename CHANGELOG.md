@@ -2,6 +2,14 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.9.1] - 2026-12-25
+
+### Changed
+- Aurora / mesh gradient is now the default background effect. A saved Particles choice from an older version moves to Aurora once.
+
+### Fixed
+- Sidebar buttons (A− / A+, theme, wrap, settings) were hidden behind a browser address bar placed at the bottom of the screen.
+
 ## [1.9.0] - 2026-12-25
 
 ### Added
