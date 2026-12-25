@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.14.0-c5ee34?style=flat-square" alt="version 1.14.0">
+  <img src="https://img.shields.io/badge/version-1.15.0-c5ee34?style=flat-square" alt="version 1.15.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -87,7 +87,8 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Picture properties: size, camera EXIF and GPS location.
 - Long code blocks fold.
 - Tabs with a close menu, outline, reading position, zoom.
-- Sticky info bar with words, reading time, progress and the current section.
+- Words and reading time on top, with reading progress and the current section following you.
+- Zoom pictures, PDF and comic pages with pinch or double tap.
 - One floating button (+) for Edit, Book mode, Reload, Zen mode and New file.
 
 ### Personalize

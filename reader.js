@@ -601,6 +601,17 @@ const Reader = (() => {
     const width = () => { list.style.width = (S.zoom || 1) * 100 + '%'; };
     width();
     const redraw = lazy(boxes, load, unload);
+    async function zoomPage(i) {                 // tap a page: re-render it large, then pinch
+      try {
+        const pg = await doc.getPage(i + 1), base = pg.getViewport({scale: 1});
+        const view = pg.getViewport({scale: Math.min(2400 / base.width, Math.sqrt(12e6 / (base.width * base.height)))}), c = el('canvas');
+        c.width = Math.ceil(view.width); c.height = Math.ceil(view.height);
+        await pg.render({canvas: c, viewport: view}).promise;
+        if (my === token) zoomOpen(c);
+      } catch (e) { toast('Could not zoom this page'); }
+    }
+    boxes.forEach((b, i) => { b.onclick = () => zoomPage(i); });
+    window.hvZoom = {id: d.id, open: () => zoomPage(counter.page)};
     zoomButtons(tools, () => { const at = counter.page; width(); redraw(); counter.jump(at); });
     tools.appendChild(button('Copy page text', async () => {
       try {
@@ -684,11 +695,12 @@ const Reader = (() => {
           const im = el('img');
           im.alt = 'Page ' + (i + 1);
           im.onload = () => { box.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight; box.classList.add('ok'); };
-          im.onclick = e => e.stopPropagation();
+          im.onclick = e => { e.stopPropagation(); const z = el('img'); z.src = u; zoomOpen(z); };
           im.src = u; made.set(i, u); box.textContent = ''; box.appendChild(im);
         }, (i, box) => { box.textContent = ''; if (made.has(i)) { dropUrl(made.get(i)); made.delete(i); } });
         zoomButtons(bar, () => { const at = counter.page; width(); counter.jump(at); });
         counter.start();
+        window.hvZoom = {id: d.id, open: async () => { const u = await zip.image(names[counter.page]); if (u) { const z = el('img'); z.src = u; zoomOpen(z); } }};
       } else {
         const stage = holder.appendChild(el('div', 'rd-single')), im = stage.appendChild(el('img'));
         let cur = clamp(d.page || 0, 0, names.length - 1), turn = 0, shownUrl = null;
@@ -708,6 +720,7 @@ const Reader = (() => {
           scrollTo(0, 0);
         }
         const go = n => show(n).catch(e => toast(e.message));
+        window.hvZoom = {id: d.id, open: () => { if (shownUrl) { const z = el('img'); z.src = shownUrl; zoomOpen(z); } }};
         stage.onclick = e => {
           e.stopPropagation();
           const r = stage.getBoundingClientRect(), left = e.clientX - r.left < r.width / 2;

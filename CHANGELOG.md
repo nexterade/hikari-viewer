@@ -2,6 +2,22 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.15.0] - 2026-12-25
+
+### Added
+- Zoom viewer for pictures, PDF pages and comic pages: pinch, drag, double tap, mouse wheel. Also "Zoom" in the floating button.
+- Settings in the bottom navigation.
+
+### Changed
+- Search and Commands are one button that finds both files and commands.
+- The path and word-count bar scrolls away with the page; only the reading progress and section chip stay on top.
+- The image button is only in the selection toolbar.
+- New files are named `untitled.md` by default.
+
+### Fixed
+- Line numbers in code files drifted from their lines, and split into stacked digits when wrapping.
+- "Paste text" in the sidebar is as wide as "Open file".
+
 ## [1.14.0] - 2026-12-25
 
 ### Added
