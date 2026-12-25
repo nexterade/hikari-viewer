@@ -1,0 +1,49 @@
+name: apk
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write        # to attach the APK to a release
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      HV_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - run: python -m unittest discover -s tests -v
+      - name: Build
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hikari.keystore"
+            HV_KEYSTORE="$RUNNER_TEMP/hikari.keystore" gradle -p android assembleRelease
+            APK=android/app/build/outputs/apk/release/app-release.apk
+          else
+            echo "::warning::No signing key set, building a debug APK (see android/README.md)"
+            gradle -p android assembleDebug
+            APK=android/app/build/outputs/apk/debug/app-debug.apk
+          fi
+          mkdir out && cp "$APK" "out/hikari-viewer-$(cat VERSION).apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hikari-viewer-apk
+          path: out/*.apk
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" out/*.apk --clobber

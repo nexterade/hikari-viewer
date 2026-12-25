@@ -185,6 +185,7 @@ body.editing.kb #top{display:none}
 .it span.nm{flex:1;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35;padding-top:2px}
 .it span.nm small{display:block;font-size:10.5px;line-height:1.5}
 .it.no span.nm{color:var(--mut)}
+.inapp label[for=fd]{display:none}
 #tabs .tab{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #tmenu{display:none;position:fixed;z-index:30;min-width:190px;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 32px #0007}
 #tmenu.on{display:flex;flex-direction:column}
@@ -1043,7 +1044,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.12.0';
+const VERSION='1.13.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1576,7 +1577,7 @@ function renderLs(){
   const j=lastLs;if(!j)return;
   let acc='';
   const crumbs=['<a data-a="cdroot">Root</a>'].concat(j.path?j.path.split('/').map(p=>{acc+=(acc?'/':'')+p;return '/ <a data-a="cd" data-p="'+ea(acc)+'">'+esc(p)+'</a>'}):[]).join(' ');
-  $('#sFiles').innerHTML=head('files','FILES · <span id="fcnt"></span>',(SRV&&SRV.w?'<button data-a="newfile">+ File</button> <button data-a="newdir">+ Folder</button> ':'')+(S.tree?'<button data-a="tclose">Collapse</button>':'<button data-a="cdroot">Root</button>'))+'<div'+fc('files')+'><div class="crumbs">'+crumbs+'</div><div class="fq"><input id="fq" placeholder="'+(S.tree?'Filter open folders':'Search this folder')+'" value="'+ea(lsQ)+'" autocapitalize="off" autocomplete="off"><button data-a="fqx" aria-label="Clear search">×</button></div><div class="srt"><select data-k="sort" aria-label="Sort by">'+sortOpts()+'</select></div><div class="fl" id="fl"></div></div>';
+  $('#sFiles').innerHTML=head('files','FILES · <span id="fcnt"></span>',(SRV&&SRV.w?'<button data-a="newfile">+ File</button> <button data-a="newdir">+ Folder</button> <button data-a="trash" title="Restore from trash">Trash</button> ':'')+(S.tree?'<button data-a="tclose">Collapse</button>':'<button data-a="cdroot">Root</button>'))+'<div'+fc('files')+'><div class="crumbs">'+crumbs+'</div><div class="fq"><input id="fq" placeholder="'+(S.tree?'Filter open folders':'Search this folder')+'" value="'+ea(lsQ)+'" autocapitalize="off" autocomplete="off"><button data-a="fqx" aria-label="Clear search">×</button></div><div class="srt"><select data-k="sort" aria-label="Sort by">'+sortOpts()+'</select></div><div class="fl" id="fl"></div></div>';
   renderList();
 }
 async function openOther(p){
@@ -2628,9 +2629,37 @@ function fileMenu(p){
     acts.unshift({label:'New file here',run:go(newFile)},{label:'New folder here',run:go(newFolder)})}
   openPal(it.n,q=>rank(q,acts,x=>x.label));$('#palq').blur();
 }
+/* trash: pick an item to put it back where it was */
+async function trashList(){
+  let items;
+  try{const r=await fetch('api/trash',{cache:'no-store'});if(!r.ok)throw 0;items=(await r.json()).items}catch(e){return toast('Could not read the trash')}
+  if(!items.length)return toast('The trash is empty');
+  const when=t=>t?t.slice(6,8)+'/'+t.slice(4,6)+' '+t.slice(9,11)+':'+t.slice(11,13):'';
+  const acts=items.map(x=>({label:(x.d?'📁 ':'')+x.n,sub:(x.p?'/'+x.p:'original place unknown, goes to root')+(x.t?' · '+when(x.t):''),run:async()=>{
+    let j;try{j=await fileOp({op:'restore',p:x.id})}catch(e){return toast(e.message)}
+    await ls(here(),true);toast('Restored to /'+(j&&j.p||x.n));
+  }}));
+  openPal('Restore from trash…',q=>q?rank(q,acts,a=>a.label+' '+a.sub):acts);$('#palq').blur();
+}
+/* inside the Android app: the back button closes what is on top. Returns true if it did */
+if(/HikariApp\//.test(navigator.userAgent))document.documentElement.classList.add('inapp');
+window.hikariBack=()=>{
+  const on=id=>$(id).classList.contains('on');
+  if(on('#tmenu')){closeTabMenu();return true}
+  if(on('#lb')){$('#lb').classList.remove('on');return true}
+  if(on('#pal')){closePal();return true}
+  if(on('#st')){$('#st').classList.remove('on');return true}
+  if(document.body.classList.contains('booked'))return false;
+  if(document.body.classList.contains('zen')){zen(false);return true}
+  if(ed&&$('#edw').classList.contains('pv')){panelClose();return true}
+  if(sbOpen&&innerWidth<900){setSb(false);return true}
+  if(ed){edCancel();return true}
+  return false;
+};
 /* ===== command list ===== */
 function commands(){
   const c=[];const add=(label,run,key)=>c.push({label,run,key});
+  if(SRV&&SRV.w)add('File: Restore from trash…',()=>setTimeout(trashList));
   if(ed){
     add('File: Save',edSave,'Ctrl+S');add('File: Save as',edSaveAs);add('File: Reload',edReload);
     add('Edit: Find',findOpen,'Ctrl+F');add('Edit: Replace',()=>{findOpen();$('#rpl').focus()},'Ctrl+H');
@@ -2675,6 +2704,7 @@ function proClick(k,a){
   else if(k==='zenoff')zen(false);
   else if(k==='newfile')newFile();
   else if(k==='newdir')newFolder();
+  else if(k==='trash')trashList();
   else if(k==='fmenu')fileMenu(a.dataset.p);
   else if(k==='fmt'){const f=ed&&FMT[+a.dataset.i];if(f)f[2]()}
   else return false;

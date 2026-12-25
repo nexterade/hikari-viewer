@@ -4,3 +4,9 @@ __pycache__/
 .hv-*.bak
 .DS_Store
 *.zip
+android/app/build/
+android/app/build-input/
+android/build/
+android/.gradle/
+*.keystore
+*.apk

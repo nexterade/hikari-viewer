@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.12.0-c5ee34?style=flat-square" alt="version 1.12.0">
+  <img src="https://img.shields.io/badge/version-1.13.0-c5ee34?style=flat-square" alt="version 1.13.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -33,7 +33,9 @@ You need Python 3 and a browser. Download the zip from [Releases](https://github
 | Linux | `sh start-linux.sh` | `sh install.sh` |
 | macOS | double-click `start-mac.command` | `sh install.sh` |
 
-On Android, run this once first:
+Prefer an app without Termux? See [android/README.md](android/README.md) to build the APK.
+
+For Termux, run this once first:
 
 ```sh
 pkg install python
@@ -106,6 +108,7 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Tree folders in the sidebar, or one folder at a time.
 - Browse your folders, search by name or inside files, sort.
 - New file or folder, rename, move, copy, trash.
+- Restore deleted files from the trash.
 - Drafts are rescued if the tab closes. Deleting only moves files to `.hikari-trash`.
 
 ## Supported formats

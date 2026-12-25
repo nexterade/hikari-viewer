@@ -19,7 +19,7 @@ search at /api/find, saving at /api/save, new folder/rename/trash at /api/op
 and your files under /f/.
 Listens on 127.0.0.1 only (this device).
 """
-import argparse, http.server, json, os, shlex, shutil, subprocess, sys
+import argparse, hmac, http.cookies, http.server, json, os, re, shlex, shutil, subprocess, sys
 import tempfile, threading, time, urllib.parse, webbrowser
 
 APP = os.path.dirname(os.path.realpath(__file__))
@@ -39,6 +39,9 @@ VERSION = read_version()
 MAX_SAVE = 32 * 1024 * 1024
 LOCAL_HOSTS = ('localhost', '127.0.0.1', '[::1]', '::1')
 TRASH = '.hikari-trash'
+TRASH_INDEX = '.hv-index.json'      # remembers where each trashed item came from
+TRASH_LOCK = threading.Lock()
+TOKEN = None                        # set by the Android app: every request must carry it as a cookie
 SKIP_DIRS = {'node_modules', '__pycache__', 'Android', 'AppData'}
 MAX_SCAN = 30000
 MAX_GREP_FILE = 1024 * 1024
@@ -106,6 +109,74 @@ def find(rel, query, text_mode, max_results=200, seconds=8.0):
                 if hits >= 5 or len(out) >= max_results:
                     break
     return {'items': out, 'truncated': False}
+
+
+def trash_index():
+    try:
+        with open(os.path.join(ROOT, TRASH, TRASH_INDEX), encoding='utf-8') as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_trash_index(data):
+    with open(os.path.join(ROOT, TRASH, TRASH_INDEX), 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+
+
+def trash_list():
+    top = os.path.join(ROOT, TRASH)
+    if os.path.islink(top) or not os.path.isdir(top):
+        return []
+    index, out = trash_index(), []
+    for n in os.listdir(top):
+        if n == TRASH_INDEX:
+            continue
+        try:
+            st = os.lstat(os.path.join(top, n))
+        except OSError:
+            continue
+        m = re.match(r'(\d{8}-\d{6})-\d{6}-(.+)$', n, re.S)
+        stamp, name = (m.group(1), m.group(2)) if m else ('', n)
+        info = index.get(n)
+        d = os.path.isdir(os.path.join(top, n))
+        out.append({'id': n, 'n': name, 'p': str(info.get('p', '')) if isinstance(info, dict) else '',
+                    'd': d, 's': 0 if d else st.st_size, 't': stamp})
+    out.sort(key=lambda x: x['id'], reverse=True)
+    return out[:500]
+
+
+def restore(item):
+    """Move a trashed item back. Returns (status, body). Never overwrites anything."""
+    top = os.path.join(ROOT, TRASH)
+    if item != os.path.basename(item) or item in ('', '.', '..', TRASH_INDEX) or '\0' in item or os.path.islink(top):
+        return 400, {'error': 'Bad request'}
+    src = os.path.join(top, item)
+    with TRASH_LOCK:
+        if not os.path.lexists(src):
+            return 404, {'error': 'Not found'}
+        known = {x['id']: x for x in trash_list()}.get(item)
+        rel = (known and known['p']) or (known and known['n']) or item
+        dst = entry_path(rel)
+        if dst is None or inside(top, dst):
+            dst = entry_path(known['n'] if known else item)
+        if dst is None:
+            return 400, {'error': 'Path is outside the root folder'}
+        base, ext = os.path.splitext(dst)
+        if os.path.isdir(src):
+            base, ext = dst, ''
+        k = 1
+        while os.path.lexists(dst):
+            dst = '%s-restored%s%s' % (base, '' if k == 1 else '-%d' % k, ext)
+            k += 1
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        os.rename(src, dst)
+        index = trash_index()
+        if index.pop(item, None) is not None:
+            save_trash_index(index)
+    media_scan(dst)
+    return 200, {'ok': True, 'p': os.path.relpath(dst, ROOT).replace(os.sep, '/')}
 
 
 def is_termux():
@@ -203,7 +274,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     # ---- helpers -------------------------------------------------------
     def host_ok(self):
-        """Refuse foreign Host headers (DNS rebinding) and foreign origins."""
+        """Refuse foreign Host headers (DNS rebinding), foreign origins and, in the app, strangers."""
+        if TOKEN:
+            try:
+                got = http.cookies.SimpleCookie(self.headers.get('Cookie', '')).get('hv')
+            except http.cookies.CookieError:
+                got = None
+            if not got or not hmac.compare_digest(got.value.encode(), TOKEN.encode()):
+                return False
         host = self.headers.get('Host', '')
         host = host.rsplit(':', 1)[0] if not host.endswith(']') else host
         if host.lower() not in LOCAL_HOSTS:
@@ -230,6 +308,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path == '/api/ls':
             return self.ls(urllib.parse.parse_qs(u.query).get('p', [''])[0])
+        if u.path == '/api/trash':
+            return self.send_json(200, {'items': trash_list()})
         if u.path == '/api/find':
             q = urllib.parse.parse_qs(u.query)
             res = find(q.get('p', [''])[0], q.get('q', [''])[0][:200], q.get('mode', [''])[0] == 'text')
@@ -286,6 +366,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             op, rel, to = body['op'], str(body['p']), str(body.get('to', ''))
         except (ValueError, KeyError, TypeError):
             return self.send_json(400, {'error': 'Bad request'})
+        if op == 'restore':
+            try:
+                return self.send_json(*restore(rel))
+            except OSError as e:
+                return self.send_json(500, {'error': e.strerror or str(e)})
         src = entry_path(rel)
         if src is None:
             return self.send_json(400, {'error': 'Path is outside the root folder'})
@@ -313,7 +398,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 os.makedirs(bin_dir, exist_ok=True)
                 stamp = '%s-%06d' % (time.strftime('%Y%m%d-%H%M%S'), time.time_ns() // 1000 % 1000000)
                 dst = os.path.join(bin_dir, stamp + '-' + os.path.basename(src))
-                os.rename(src, dst)
+                origin = os.path.relpath(src, ROOT).replace(os.sep, '/')
+                with TRASH_LOCK:
+                    os.rename(src, dst)
+                    try:
+                        index = trash_index()
+                        index[os.path.basename(dst)] = {'p': origin}
+                        save_trash_index(index)
+                    except OSError:
+                        pass          # still in the trash, it just restores to the root folder
+                media_scan(src)
                 return self.send_json(200, {'ok': True, 'trash': os.path.relpath(dst, ROOT).replace(os.sep, '/')})
         except OSError as e:
             return self.send_json(500, {'error': e.strerror or str(e)})

@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.13.0] - 2026-12-25
+
+### Added
+- Restore from trash (Files header or command palette). Items return to where they were and never overwrite anything.
+- Android app project in `android/` and a GitHub Actions workflow that builds the APK. No Termux needed.
+
 ## [1.12.0] - 2026-12-25
 
 ### Added

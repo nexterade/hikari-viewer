@@ -72,7 +72,7 @@ class ServerTest(unittest.TestCase):
         self.save('b.md', b'b')
         self.assertEqual(self.op(op='rename', p='a.md', to='b.md'), 409)
         self.assertEqual(self.op(op='trash', p='a.md'), 200)
-        kept = os.listdir(os.path.join(self.root, serve.TRASH))
+        kept = [n for n in os.listdir(os.path.join(self.root, serve.TRASH)) if n != serve.TRASH_INDEX]
         self.assertEqual(len(kept), 1)
         self.assertTrue(kept[0].endswith('a.md'))
 
@@ -106,6 +106,44 @@ class ServerTest(unittest.TestCase):
         finally:
             os.chdir(old)
             serve.is_termux = termux
+
+    def listing(self):
+        return json.loads(self.req('GET', '/api/trash')[2])['items']
+
+    def test_restore_puts_items_back_and_never_overwrites(self):
+        self.assertEqual(self.op(op='mkdir', p='bab'), 200)
+        self.save('bab/a.md', b'old')
+        self.assertEqual(self.op(op='trash', p='bab/a.md'), 200)
+        item = self.listing()[0]
+        self.assertEqual((item['n'], item['p']), ('a.md', 'bab/a.md'))
+        self.save('bab/a.md', b'new')
+        self.assertEqual(self.op(op='restore', p=item['id']), 200)
+        self.assertEqual(self.read('bab/a.md'), b'new')
+        self.assertEqual(self.read('bab/a-restored.md'), b'old')
+        self.assertEqual(self.listing(), [])
+
+    def test_restore_recreates_folders_and_stays_inside_root(self):
+        self.op(op='mkdir', p='x')
+        self.save('x/a.md', b'1')
+        self.op(op='trash', p='x/a.md')
+        os.rmdir(os.path.join(self.root, 'x'))
+        item = self.listing()[0]['id']
+        with open(os.path.join(self.root, serve.TRASH, serve.TRASH_INDEX), 'w') as f:
+            json.dump({item: {'p': '../../escape.md'}}, f)        # a tampered index
+        self.assertEqual(self.op(op='restore', p=item), 200)
+        self.assertEqual(self.read('a.md'), b'1')
+        for bad in ('../a.md', '..', serve.TRASH_INDEX):
+            self.assertEqual(self.op(op='restore', p=bad), 400)
+
+    def test_token_keeps_strangers_out(self):
+        serve.TOKEN = 'secret'
+        try:
+            self.assertEqual(self.req('GET', '/api/ls')[0], 403)
+            self.assertEqual(self.req('GET', '/api/ls', headers={'Cookie': 'hv=wrong'})[0], 403)
+            self.assertEqual(self.req('GET', '/api/ls', headers={'Cookie': 'a=1; hv=secret'})[0], 200)
+            self.assertEqual(self.save('a.md', b'x'), 403)
+        finally:
+            serve.TOKEN = None
 
     def test_version_matches_everywhere(self):
         with open(os.path.join(APP, 'index.html'), encoding='utf-8') as f:
