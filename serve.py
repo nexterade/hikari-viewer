@@ -421,7 +421,7 @@ def install():
         cmd = '"%s"' % targets[0].replace('\\', '\\\\').replace('"', '\\"')
         with open(entry, 'w', encoding='utf-8') as f:
             f.write('[Desktop Entry]\nType=Application\nName=HIKARI VIEWER\nComment=Local file viewer and editor\n'
-                    'Exec=%s\nTerminal=true\nCategories=Utility;TextEditor;\n' % cmd)
+                    'Exec=%s\nIcon=%s\nTerminal=true\nCategories=Utility;TextEditor;\n' % (cmd, os.path.join(APP, 'icon.svg')))
         print('Installed: ' + entry)
     if bindir not in os.environ.get('PATH', '').split(os.pathsep):
         print('Note: %s is not in your PATH. Add this line to ~/.bashrc:\n  export PATH="%s:$PATH"' % (bindir, bindir))

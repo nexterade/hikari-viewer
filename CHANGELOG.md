@@ -2,6 +2,20 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.12.0] - 2026-12-25
+
+### Added
+- Tab menu: Close, Close Others, Close to the Left/Right, Close All and Copy path. Tap the current tab, long press any tab, or right click.
+- New logo in the header, favicon, Home and README banner. The triangle and "./VIEWER" follow the theme color.
+
+### Changed
+- Editor toolbar: Save, Save As, Reload, Close/Cancel and Preview stay on top. Undo, Redo (now with text), Find, Cmd, Go to line, Wrap, Dock/Float and Settings moved below the suggestion box.
+
+## [1.11.0] - 2026-12-25
+
+### Added
+- Tree folders in the sidebar: folders open inside each other, with guide lines, a highlighted current folder and open file, and "New file here" / "New folder here" in a folder's menu. Turn it off in Settings, File manager.
+
 ## [1.10.0] - 2026-12-25
 
 ### Added

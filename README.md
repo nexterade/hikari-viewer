@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.10.0-c5ee34?style=flat-square" alt="version 1.10.0">
+  <img src="https://img.shields.io/badge/version-1.12.0-c5ee34?style=flat-square" alt="version 1.12.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -84,7 +84,7 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Book mode: turn pages with a flip, slide or fade.
 - Picture properties: size, camera EXIF and GPS location.
 - Long code blocks fold.
-- Tabs, outline, reading position, zoom.
+- Tabs with a close menu, outline, reading position, zoom.
 
 ### Personalize
 
@@ -103,6 +103,7 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 
 ### Manage
 
+- Tree folders in the sidebar, or one folder at a time.
 - Browse your folders, search by name or inside files, sort.
 - New file or folder, rename, move, copy, trash.
 - Drafts are rescued if the tab closes. Deleting only moves files to `.hikari-trash`.
