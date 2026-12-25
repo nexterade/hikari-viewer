@@ -2,6 +2,16 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.8.0] - 2026-12-25
+
+### Added
+- Book mode for Markdown, Word, EPUB, PowerPoint, code, PDF, comics and pictures: page by page with swipe or tap, and a flip, slide or fade turn.
+- Picture properties: file, dimensions, camera EXIF, embedded text and GPS location.
+- Frame rate setting; background effects now run at up to 60 fps.
+
+### Removed
+- Synthwave 3D grid and CRT / VHS effects.
+
 ## [1.7.0] - 2026-12-24
 
 ### Added

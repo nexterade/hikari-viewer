@@ -7,8 +7,9 @@ const Reader = (() => {
                 webp: 'image/webp', bmp: 'image/bmp', avif: 'image/avif'};   // no SVG: it can carry script
   let token = 0, urls = [], cleanups = [];
 
+  let bookSrc = null;
   function close() {
-    token++;
+    token++; bookSrc = null;
     cleanups.forEach(f => { try { f(); } catch (e) {} });
     urls.forEach(u => URL.revokeObjectURL(u));
     cleanups = []; urls = [];
@@ -499,6 +500,7 @@ const Reader = (() => {
     foot.append(prev2, next2);
     out.append(body, foot);
     await chapter(d.page || 0);
+    if (my === token) bookSrc = {el: () => body, at: () => cur, count: spine.length, go: i => chapter(i, null, false)};
   }
 
   /* ---------------- lazy page list, shared by PDF and webtoon ---------------- */
@@ -611,6 +613,21 @@ const Reader = (() => {
     let lastW = list.clientWidth, rt = 0;
     listen(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (list.clientWidth !== lastW) { lastW = list.clientWidth; redraw(); } }, 300); });
     counter.start();
+    let at = counter.page;
+    bookSrc = {
+      count: () => doc.numPages, start: () => (at = counter.page), save: i => { at = i; },
+      label: i => (i + 1) + ' / ' + doc.numPages,
+      make: async i => {
+        const pg = await doc.getPage(i + 1), base = pg.getViewport({scale: 1}), st = document.getElementById('bkst');
+        const fit = Math.min(st.clientWidth / base.width, st.clientHeight / base.height), dpr = Math.min(devicePixelRatio || 1, 2);
+        const view = pg.getViewport({scale: Math.min(fit * dpr, Math.sqrt(12e6 / (base.width * base.height)))}), c = el('canvas');
+        c.width = Math.ceil(view.width); c.height = Math.ceil(view.height);
+        c.style.width = base.width * fit + 'px'; c.style.height = base.height * fit + 'px';
+        await pg.render({canvas: c, viewport: view}).promise;
+        const p = el('div', 'bk-page bk-center'); p.appendChild(c); return p;
+      },
+      done: i => counter.jump(i),
+    };
   }
 
   /* ---------------- comics / webtoon (cbz, zip of pictures) ---------------- */
@@ -629,6 +646,21 @@ const Reader = (() => {
     let mode = S.cmode === 'pages' ? 'pages' : 'strip', stop = () => {};
     const bar = el('span', 'rd-bar');
     tools.appendChild(bar);
+    let at = 0;
+    const shown = [];
+    bookSrc = {
+      get rtl() { return !!S.rtl; },
+      count: () => names.length, start: () => (at = clamp(d.page || 0, 0, names.length - 1)),
+      save: i => { at = i; d.page = i; safe(put('docs', d)); },
+      label: i => (i + 1) + ' / ' + names.length + (S.rtl ? ' · manga' : ''),
+      make: async i => {
+        const u = await zip.image(names[i]), p = el('div', 'bk-page bk-center'), im = p.appendChild(el('img'));
+        im.alt = 'Page ' + (i + 1); im.draggable = false; im.src = u; await im.decode().catch(() => {});
+        shown.push(u); while (shown.length > 3) dropUrl(shown.shift());
+        return p;
+      },
+      done: () => draw(),
+    };
 
     function draw() {
       stop();                                             // drop the previous mode's listeners
@@ -731,5 +763,5 @@ const Reader = (() => {
       wait.remove();
     }
   }
-  return {show, close};
+  return {show, close, book: () => bookSrc};
 })();

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.7.0-c5ee34?style=flat-square" alt="version 1.7.0">
+  <img src="https://img.shields.io/badge/version-1.8.0-c5ee34?style=flat-square" alt="version 1.8.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/android-Termux-9b7bf7?style=flat-square" alt="Android with Termux">
@@ -52,6 +52,11 @@ No git? Download the zip from [Releases](https://github.com/nexterade/hikari-vie
 | <img src="docs/themes.png" alt="Theme and font settings" width="250"> |
 | Accent themes, app and editor fonts |
 
+| Book mode | Picture properties |
+|:---:|:---:|
+| <img src="docs/book.png" alt="Page flip in Book mode" width="250"> | <img src="docs/properties.png" alt="EXIF and GPS properties" width="250"> |
+| Flip, slide or fade | EXIF and GPS |
+
 <details>
 <summary>Wide screen</summary>
 
@@ -65,13 +70,15 @@ No git? Download the zip from [Releases](https://github.com/nexterade/hikari-vie
 
 - Markdown with Mermaid, CSV/TSV, JSON, HTML, YAML, XML, text, code and images.
 - PDF, Office, EPUB and comics, see [Supported formats](#supported-formats).
+- Book mode: turn pages with a flip, slide or fade.
+- Picture properties: size, camera EXIF and GPS location.
 - Tabs, outline, reading position, zoom.
 
 ### Personalize
 
 - Night, light or auto mode, accent themes and a custom color.
 - Pick the app font and the editor font, or add your own font file.
-- Background effects in the theme color: particles, circuit lines, aurora, waves, snow, rain, matrix, synthwave, CRT, shapes, fog and stars. Show them everywhere, on Home only, or not at all.
+- Background effects in the theme color: particles, circuit lines, aurora, waves, snow, rain, matrix, shapes, fog and stars. Show them everywhere, on Home only, or not at all.
 - An animated Home header.
 
 ### Write
