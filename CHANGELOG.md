@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.13.1] - 2026-12-25
+
+### Fixed
+- Dark band behind the Book button and other reader toolbars. They now get a backdrop only while floating over the text.
+- Empty strip above and below tables.
+
 ## [1.13.0] - 2026-12-25
 
 ### Added

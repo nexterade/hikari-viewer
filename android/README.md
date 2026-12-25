@@ -15,16 +15,34 @@ Pushing a tag such as `v1.13.0` also attaches the APK to that release.
 
 Without a key the workflow builds a debug APK, signed with a different throwaway key on every run.
 Android then refuses to update it, and you must uninstall first, which clears the app's tabs and settings
-(your files stay). Create your own key, for example in Termux:
+(your files stay).
+
+You do not download a keystore from anywhere: you create it yourself, once. In Termux:
 
 ```sh
 pkg install openjdk-17
+cd ~                       # not inside the repository
 keytool -genkeypair -v -keystore hikari.keystore -alias hikari -keyalg RSA -keysize 2048 -validity 10000
-base64 -w0 hikari.keystore
 ```
 
-In the repository: **Settings → Secrets and variables → Actions**, add `KEYSTORE_BASE64` (the output above)
-and `KEYSTORE_PASSWORD`. Keep `hikari.keystore` somewhere safe and never commit it.
+It asks for a password (6 characters or more, write it down) and a few questions about you; press Enter
+to skip them and type `yes` to confirm. Then turn the file into text:
+
+```sh
+base64 -w0 hikari.keystore > ~/storage/downloads/keystore.txt
+cp hikari.keystore ~/storage/downloads/hikari.keystore     # your backup, move it somewhere private
+```
+
+In the repository: **Settings → Secrets and variables → Actions → New repository secret**, twice:
+
+| Name | Value |
+|---|---|
+| `KEYSTORE_BASE64` | the whole content of `keystore.txt` |
+| `KEYSTORE_PASSWORD` | the password you chose |
+
+Delete `keystore.txt` afterwards. Keep the backup and the password: without them you cannot publish an update
+that installs over the old one. Never commit the keystore or post it anywhere.
+Run the **apk** workflow again, uninstall the debug app once, and install the new APK.
 
 ## Notes
 
