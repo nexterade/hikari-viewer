@@ -7,7 +7,7 @@ It needs Android 7 or newer on a 64-bit (arm64) phone.
 
 1. Push the repository to GitHub.
 2. Open **Actions**, choose **apk**, press **Run workflow**.
-3. Download the `hikari-viewer-apk` artifact and install the APK inside.
+3. Download the `hikari-viewer-apk-v<version>` artifact and install the APK inside.
 
 Pushing a tag such as `v1.13.0` also attaches the APK to that release.
 
@@ -31,6 +31,17 @@ to skip them and type `yes` to confirm. Then turn the file into text:
 ```sh
 base64 -w0 hikari.keystore > ~/storage/downloads/keystore.txt
 cp hikari.keystore ~/storage/downloads/hikari.keystore     # your backup, move it somewhere private
+```
+
+If OpenJDK is too big to download, `openssl` makes the same kind of file and is much smaller
+(run the `base64` lines above afterwards):
+
+```sh
+pkg install openssl-tool
+cd ~
+openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem -days 10000 -nodes -subj "/CN=HIKARI"
+openssl pkcs12 -export -inkey key.pem -in cert.pem -name hikari -out hikari.keystore   # choose a password
+rm key.pem cert.pem
 ```
 
 In the repository: **Settings → Secrets and variables → Actions → New repository secret**, twice:

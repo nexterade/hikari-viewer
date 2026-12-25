@@ -2,6 +2,11 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.13.2] - 2026-12-25
+
+### Changed
+- The APK artifact name includes the version. The Android guide adds a small `openssl` way to make a signing key.
+
 ## [1.13.1] - 2026-12-25
 
 ### Fixed

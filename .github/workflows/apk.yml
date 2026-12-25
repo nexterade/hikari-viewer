@@ -35,10 +35,11 @@ jobs:
             gradle -p android assembleDebug
             APK=android/app/build/outputs/apk/debug/app-debug.apk
           fi
+          echo "VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
           mkdir out && cp "$APK" "out/hikari-viewer-$(cat VERSION).apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: hikari-viewer-apk
+          name: hikari-viewer-apk-v${{ env.VERSION }}
           path: out/*.apk
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/')
