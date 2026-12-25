@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""HIKARI ./VIEWER local server (Termux friendly, standard library only).
+"""HIKARI ./VIEWER local server (Android/Termux, Windows, Linux, macOS; standard library only).
 
 Usage:
   python serve.py [root_folder] [port] [--no-browser] [--readonly]
-  python serve.py --install        create the `hikari-viewer` command (Termux)
+  python serve.py --install        add the `hikari-viewer` command (and a menu entry)
 
-  root_folder  folder the viewer may browse (default: ~/storage/shared, else current dir)
+  root_folder  folder the viewer may browse (default: ~/storage/shared on Termux, else the
+               current folder; your home folder when started from the app folder)
   port         default 8080 (if busy, the next free port is used)
   --no-browser don't open the browser automatically
   --readonly   disable saving from the built-in editor
 
-After `python serve.py --install` just type `hikari-viewer` in Termux
+After `python serve.py --install` just type `hikari-viewer` in a terminal
 (extra arguments are passed through, e.g. `hikari-viewer ~/notes 9000`).
 
 Serves index.html (next to this script) at /, a JSON folder listing at /api/ls,
@@ -23,6 +24,7 @@ import tempfile, threading, time, urllib.parse, webbrowser
 
 APP = os.path.dirname(os.path.realpath(__file__))
 DEFAULT = os.path.expanduser('~/storage/shared')
+WINDOWS = os.name == 'nt'
 ROOT = os.getcwd()
 READONLY = False
 def read_version():
@@ -37,7 +39,7 @@ VERSION = read_version()
 MAX_SAVE = 32 * 1024 * 1024
 LOCAL_HOSTS = ('localhost', '127.0.0.1', '[::1]', '::1')
 TRASH = '.hikari-trash'
-SKIP_DIRS = {'node_modules', '__pycache__', 'Android'}
+SKIP_DIRS = {'node_modules', '__pycache__', 'Android', 'AppData'}
 MAX_SCAN = 30000
 MAX_GREP_FILE = 1024 * 1024
 BINARY_EXT = {'.pdf', '.docx', '.xlsx', '.xlsm', '.pptx', '.epub', '.cbz', '.cbr', '.zip', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.avif', '.heic', '.mp3', '.mp4', '.mkv', '.m4a',
@@ -46,7 +48,7 @@ BINARY_EXT = {'.pdf', '.docx', '.xlsx', '.xlsm', '.pptx', '.epub', '.cbz', '.cbr
 
 
 def inside(base, full):
-    return full == base or full.startswith(base + os.sep)
+    return full == base or full.startswith(base.rstrip(os.sep) + os.sep)   # base may be / or C:\
 
 
 def entry_path(rel):
@@ -55,6 +57,8 @@ def entry_path(rel):
     rel = rel.strip('/')
     head, name = os.path.split(rel)
     if name in ('', '.', '..') or '\0' in rel:
+        return None
+    if WINDOWS and (':' in name or not name.rstrip(' .')):     # drive letters, streams, ".. "
         return None
     parent = os.path.realpath(os.path.join(ROOT, head))
     return os.path.join(parent, name) if inside(ROOT, parent) else None
@@ -310,7 +314,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 stamp = '%s-%06d' % (time.strftime('%Y%m%d-%H%M%S'), time.time_ns() // 1000 % 1000000)
                 dst = os.path.join(bin_dir, stamp + '-' + os.path.basename(src))
                 os.rename(src, dst)
-                return self.send_json(200, {'ok': True, 'trash': os.path.relpath(dst, ROOT)})
+                return self.send_json(200, {'ok': True, 'trash': os.path.relpath(dst, ROOT).replace(os.sep, '/')})
         except OSError as e:
             return self.send_json(500, {'error': e.strerror or str(e)})
         return self.send_json(400, {'error': 'Unknown operation'})
@@ -339,6 +343,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                              'items': items, 'root': ROOT, 'w': not READONLY})
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # On Windows "reuse address" lets two servers share one port, so keep it off there.
+    allow_reuse_address = not WINDOWS
+
+
+def default_root():
+    if is_termux() and os.path.isdir(DEFAULT):
+        return os.path.realpath(DEFAULT)
+    here = os.path.realpath(os.getcwd())
+    # started by double-click or a shortcut: the app's own folder is not what you want to read
+    return os.path.realpath(os.path.expanduser('~')) if here == APP else here
+
+
 # ---- browser -----------------------------------------------------------
 def open_browser(url):
     cmds = []
@@ -365,7 +382,23 @@ def launch(url):
 
 
 # ---- `hikari-viewer` command ---------------------------------------------
+def install_windows():
+    menu = os.path.join(os.environ.get('APPDATA') or os.path.expanduser('~\\AppData\\Roaming'),
+                        'Microsoft', 'Windows', 'Start Menu', 'Programs')
+    os.makedirs(menu, exist_ok=True)
+    target = os.path.join(menu, 'HIKARI VIEWER.cmd')
+    q = lambda s: s.replace('%', '%%')
+    with open(target, 'w', encoding='utf-8', newline='\r\n') as f:
+        f.write('@echo off\nchcp 65001 >nul\ncd /d "%%USERPROFILE%%"\n"%s" "%s" %%*\n'
+                % (q(sys.executable), q(os.path.realpath(__file__))))
+    print('Installed: ' + target)
+    print('\nDone. Open the Start menu and type: HIKARI VIEWER')
+    print('(If you move this folder, run the installer again.)')
+
+
 def install():
+    if WINDOWS:
+        return install_windows()
     prefix = os.environ.get('PREFIX', '')
     bindir = os.path.join(prefix, 'bin') if prefix and os.path.isdir(os.path.join(prefix, 'bin')) \
         else os.path.expanduser('~/.local/bin')
@@ -381,6 +414,15 @@ def install():
             f.write(script)
         os.chmod(t, 0o755)
         print('Installed: ' + t)
+    if sys.platform.startswith('linux') and not is_termux():       # application menu entry
+        apps = os.path.expanduser('~/.local/share/applications')
+        os.makedirs(apps, exist_ok=True)
+        entry = os.path.join(apps, 'hikari-viewer.desktop')
+        cmd = '"%s"' % targets[0].replace('\\', '\\\\').replace('"', '\\"')
+        with open(entry, 'w', encoding='utf-8') as f:
+            f.write('[Desktop Entry]\nType=Application\nName=HIKARI VIEWER\nComment=Local file viewer and editor\n'
+                    'Exec=%s\nTerminal=true\nCategories=Utility;TextEditor;\n' % cmd)
+        print('Installed: ' + entry)
     if bindir not in os.environ.get('PATH', '').split(os.pathsep):
         print('Note: %s is not in your PATH. Add this line to ~/.bashrc:\n  export PATH="%s:$PATH"' % (bindir, bindir))
     print('\nDone. Run:  hikari-viewer')
@@ -390,7 +432,7 @@ def install():
 def main():
     global ROOT, READONLY
     ap = argparse.ArgumentParser(prog='hikari-viewer', description='HIKARI ./VIEWER local server')
-    ap.add_argument('root', nargs='?', help='folder to browse (default: ~/storage/shared or current dir)')
+    ap.add_argument('root', nargs='?', help='folder to browse (default: shared storage on Termux, else current or home folder)')
     ap.add_argument('port', nargs='?', type=int, help='port (default 8080)')
     ap.add_argument('--no-browser', action='store_true', help='do not open the browser automatically')
     ap.add_argument('--readonly', action='store_true', help='disable saving from the editor')
@@ -400,15 +442,14 @@ def main():
     if a.install:
         return install()
     READONLY = a.readonly
-    ROOT = os.path.realpath(os.path.expanduser(a.root)) if a.root else (
-        os.path.realpath(DEFAULT) if os.path.isdir(DEFAULT) else os.getcwd())
+    ROOT = os.path.realpath(os.path.expanduser(a.root)) if a.root else default_root()
     if not os.path.isdir(ROOT):
         sys.exit('Not a folder: %s' % ROOT)
     port = a.port or 8080
     srv = None
     for p in range(port, port + (1 if a.port else 20)):
         try:
-            srv = http.server.ThreadingHTTPServer(('127.0.0.1', p), Handler)
+            srv = Server(('127.0.0.1', p), Handler)
             break
         except OSError:
             continue

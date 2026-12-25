@@ -498,7 +498,7 @@ body.paper:not([data-cs=monokai]):not([data-cs=dracula]):not([data-cs=nord]):not
 <div id="fontprev">HIKARI ./VIEWER · Aa Bb Cc 123<code>if (a != b) { return "0O 1lI"; }</code></div>
 <label class="btn" style="display:inline-block">Add font file<input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2" hidden></label>
 <div id="myfonts"></div>
-<small style="display:block;color:var(--mut);font-size:12px;margin-top:4px">Use it for Lemon Milk or any font file on your phone. Fonts marked ↓ are downloaded once when first picked.</small>
+<small style="display:block;color:var(--mut);font-size:12px;margin-top:4px">Use it for Lemon Milk or any font file on your device. Fonts marked ↓ are downloaded once when first picked.</small>
 <h3>EDITOR</h3>
 <label class="o"><input type="checkbox" data-k="collapse"><span>Fold long code blocks<small>Long blocks in documents start folded.</small></span></label>
 <label class="o"><input type="checkbox" data-k="live"><span>Live autocompletion<small>Suggestions appear while you type (Tab accepts the first one). When off, use Ctrl+Space or the Complete button.</small></span></label>
@@ -979,7 +979,7 @@ async function addFiles(files){
 /* UI */
 const ago=t=>new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
 const kb=n=>n>=1048576?(n/1048576).toFixed(n<10485760?1:0)+' MB':n<1024?n+' B':(n/1024).toFixed(n<10240?1:0)+' KB';
-function setVPH(){const v=window.visualViewport,h=v?Math.min(innerHeight,Math.round(v.height*v.scale)):innerHeight;R.style.setProperty('--vph',h+'px')}
+function setVPH(){const v=window.visualViewport,h=v?Math.min(innerHeight,Math.round(v.height*Math.max(1,v.scale))):innerHeight;R.style.setProperty('--vph',h+'px')}
 addEventListener('resize',setVPH);if(window.visualViewport)visualViewport.addEventListener('resize',setVPH);setVPH();
 function setHH(){R.style.setProperty('--hh',((parseInt(getComputedStyle(R).paddingTop)||0)+$('#top').offsetHeight)+'px')}
 /* icons */
@@ -1018,17 +1018,17 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.9.1';
+const VERSION='1.10.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
   const feat=[['🔒','Stays on your device','Files are read in this browser or by your own local server. No account, no upload.'],
-    ['📁','Real file manager','Browse phone folders through Termux, search and sort them, then save edits back.'],
-    ['✍️','Writing on a phone','Word completion learns from your own files, with next-word suggestions.'],
+    ['📁','Real file manager','Browse your folders through the local server, search and sort them, then save edits back.'],
+    ['✍️','Comfortable writing','Word completion learns from your own files, with next-word suggestions.'],
     ['🔎','Find &amp; replace','Match case, whole word and regular expressions, with every match highlighted.'],
     ['📖','Reads many formats','Markdown, PDF, Word, Excel, PowerPoint, EPUB, comics and webtoons, CSV, JSON, HTML, code and images.'],
     ['🛟','Draft rescue','Unsaved edits are kept, so a closed tab does not lose your writing.']];
-  const cmp=[['No file upload','✓','Often uploads'],['Reads and saves phone folders','✓ with Termux','Usually limited'],['Markdown + table + JSON views','✓','Varies'],['Account or ads','None','Sometimes'],['Works without internet','✓ local files','Usually not']];
+  const cmp=[['No file upload','✓','Often uploads'],['Reads and saves your folders','✓ with serve.py','Usually limited'],['Markdown + table + JSON views','✓','Varies'],['Account or ads','None','Sometimes'],['Works without internet','✓ local files','Usually not']];
   $('#empty').innerHTML=
    '<div class="hello">'+emblem(!!SRV)+'<div><h1 class="glow">'+(SRV?'Ready to work':'Viewer mode')+'</h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div>'
    +'<div class="acts2">'
@@ -1045,7 +1045,7 @@ function renderHome(){
 /* where the open file lives */
 function pathOf(d){
   const rel=srvRel(d);
-  if(rel!==null)return (SRV&&SRV.root?SRV.root.replace(/\/$/,''):'')+'/'+rel;
+  if(rel!==null){const r=SRV&&SRV.root||'',w=/^([A-Za-z]:|\\\\)/.test(r);return w?r.replace(/\\$/,'')+'\\'+rel.replace(/\//g,'\\'):r.replace(/\/$/,'')+'/'+rel}
   if(d.src)return d.src;
   return d.name+' · saved in this browser only';
 }
@@ -1414,7 +1414,7 @@ function code(d){
   $('#out').innerHTML='<div class="cv"><pre class="ln">'+g+'</pre><pre class="src"><code data-lg="'+ea(t.length>150000?'':(d.lang||''))+'">'+esc(t)+'</code></pre></div>';
 }
 function imgDoc(d){$('#out').innerHTML='<p style="text-align:center"><img src="'+ea(d.text)+'" alt="'+ea(d.name)+'"></p>'}
-/* local server (Termux): folder browser */
+/* local server: folder browser */
 async function detectSrv(){
   if(!/^https?:/.test(location.protocol))return;
   try{

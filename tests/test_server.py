@@ -90,6 +90,23 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertTrue(r.getheader('Content-Type').startswith('text/javascript'), path)
 
+    def test_root_folder_of_a_drive_still_contains_files(self):
+        top = os.path.abspath(os.sep)
+        self.assertTrue(serve.inside(top, os.path.join(top, 'a', 'b')))
+        self.assertFalse(serve.inside(os.path.join(top, 'a'), os.path.join(top, 'ab')))
+
+    def test_default_root_skips_the_app_folder(self):
+        old, termux = os.getcwd(), serve.is_termux
+        serve.is_termux = lambda: False
+        try:
+            os.chdir(serve.APP)
+            self.assertEqual(serve.default_root(), os.path.realpath(os.path.expanduser('~')))
+            os.chdir(self.root)
+            self.assertEqual(serve.default_root(), self.root)
+        finally:
+            os.chdir(old)
+            serve.is_termux = termux
+
     def test_version_matches_everywhere(self):
         with open(os.path.join(APP, 'index.html'), encoding='utf-8') as f:
             shown = re.search(r"const VERSION='([^']+)'", f.read()).group(1)

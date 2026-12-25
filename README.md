@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <b>A file viewer and editor that lives on your own phone.</b><br>
-  Served by Termux, opened in your browser. No account, no upload, no build step.
+  <b>A file viewer and editor that lives on your own device.</b><br>
+  A small Python server, opened in your browser. Android, Windows, Linux, macOS. No account, no upload, no build step.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.9.1-c5ee34?style=flat-square" alt="version 1.9.1">
+  <img src="https://img.shields.io/badge/version-1.10.0-c5ee34?style=flat-square" alt="version 1.10.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
-  <img src="https://img.shields.io/badge/android-Termux-9b7bf7?style=flat-square" alt="Android with Termux">
+  <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
 </p>
 
 <p align="center">
@@ -24,16 +24,23 @@
 
 ## Quick start
 
+You need Python 3 and a browser. Download the zip from [Releases](https://github.com/nexterade/hikari-viewer/releases) and unpack it, or `git clone https://github.com/nexterade/hikari-viewer`.
+
+| System | Run it | Install a shortcut (optional) |
+|---|---|---|
+| Android (Termux) | `python serve.py` | `sh install.sh` |
+| Windows | double-click `start-windows.bat` | double-click `install-windows.bat` |
+| Linux | `sh start-linux.sh` | `sh install.sh` |
+| macOS | double-click `start-mac.command` | `sh install.sh` |
+
+On Android, run this once first:
+
 ```sh
-pkg install python git
-termux-setup-storage          # once, to reach your phone's files
-git clone https://github.com/nexterade/hikari-viewer
-cd hikari-viewer
-sh install.sh                 # creates the `hikari-viewer` command
-hikari-viewer
+pkg install python
+termux-setup-storage          # to reach your phone's files
 ```
 
-No git? Download the zip from [Releases](https://github.com/nexterade/hikari-viewer/releases), unpack it and run `sh install.sh` inside the folder. With Termux:Widget the installer also adds a home-screen shortcut. Run `install.sh` again if you move the folder.
+With Termux:Widget the installer also adds a home-screen shortcut. On Windows, tick "Add python.exe to PATH" when installing Python. If macOS blocks a downloaded `.command` file, run `sh start-mac.command` in Terminal. Run the installer again if you move the folder.
 
 ## Screenshots
 
@@ -96,7 +103,7 @@ No git? Download the zip from [Releases](https://github.com/nexterade/hikari-vie
 
 ### Manage
 
-- Browse phone folders, search by name or inside files, sort.
+- Browse your folders, search by name or inside files, sort.
 - New file or folder, rename, move, copy, trash.
 - Drafts are rescued if the tab closes. Deleting only moves files to `.hikari-trash`.
 
@@ -120,7 +127,7 @@ python serve.py [root_folder] [port] [--no-browser] [--readonly]
 python serve.py --version
 ```
 
-The default root is `~/storage/shared` if it exists, otherwise the current folder. The default port is 8080; if busy, the next free one is used.
+On Termux the default root is `~/storage/shared`. Elsewhere it is the current folder, or your home folder when started with a launcher. Pass a folder to narrow it, for example `python serve.py ~/Documents`. The default port is 8080; if busy, the next free one is used.
 
 Without the server you can still open `index.html` to view files and paste text, but folder browsing and saving to disk need `serve.py`.
 
@@ -132,7 +139,7 @@ The server has no password and is meant for your own device only. Read [SECURITY
 
 ## Status
 
-Tested with Chrome at phone and desktop sizes. Android devices and browsers vary; please report problems in [Issues](https://github.com/nexterade/hikari-viewer/issues).
+Tested on Linux with Chrome at phone and desktop sizes. The Windows and macOS launchers have not been tried on real machines yet, and devices and browsers vary; please report problems in [Issues](https://github.com/nexterade/hikari-viewer/issues).
 
 ## Development
 

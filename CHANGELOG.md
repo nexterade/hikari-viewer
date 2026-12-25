@@ -2,6 +2,18 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.10.0] - 2026-12-25
+
+### Added
+- Windows, Linux and macOS support next to Termux: `start-windows.bat`, `install-windows.bat`, `start-linux.sh`, `start-mac.command`, and a menu entry from the installer on Windows and Linux.
+
+### Changed
+- Started from its own folder outside Termux, the server now browses your home folder.
+
+### Fixed
+- The sidebar was too short in Chrome's desktop-site mode on Android (introduced in 1.9.1).
+- Serving `/` or a drive root (`C:\\`) as the root folder refused every path inside it.
+
 ## [1.9.1] - 2026-12-25
 
 ### Changed
