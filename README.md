@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.18.0-c5ee34?style=flat-square" alt="version 1.18.0">
+  <img src="https://img.shields.io/badge/version-1.19.0-c5ee34?style=flat-square" alt="version 1.19.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -25,7 +25,7 @@
 
 ## Quick start
 
-You need Python 3 and a browser. Download the zip from [Releases](https://github.com/nexterade/hikari-viewer/releases) and unpack it, or `git clone https://github.com/nexterade/hikari-viewer`.
+You need Python 3 and a browser. Download the zip from [Releases](https://github.com/nexterade/hikari-desk/releases) and unpack it, or `git clone https://github.com/nexterade/hikari-desk`.
 
 | System | Run it | Install a shortcut (optional) |
 |---|---|---|
@@ -45,7 +45,7 @@ termux-setup-storage          # to reach your phone's files
 
 With Termux:Widget the installer also adds a home-screen shortcut. On Windows, tick "Add python.exe to PATH" when installing Python. If macOS blocks a downloaded `.command` file, run `sh start-mac.command` in Terminal. Run the installer again if you move the folder.
 
-> Formerly **HIKARI ./VIEWER**. The repository address, your settings and your history stay the same.
+> Formerly **HIKARI ./VIEWER**. Your settings and your history stay the same.
 
 ## Screenshots
 
@@ -59,24 +59,46 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 | <img src="docs/home.png" alt="Home" width="250"> | <img src="docs/office.png" alt="Spreadsheet viewer" width="250"> | <img src="docs/palette.png" alt="Command palette" width="250"> |
 | Status at a glance | Word, Excel, PowerPoint | Every action, one search |
 
+### Wide screen
+
+![Desktop layout](docs/desktop.png)
+
+<details>
+<summary>Themes and fonts</summary>
+
 | Themes and fonts |
 |:---:|
 | <img src="docs/themes.png" alt="Theme and font settings" width="250"> |
 | Accent themes, app and editor fonts |
 
-| Book mode | Picture properties |
-|:---:|:---:|
-| <img src="docs/book.png" alt="Page flip in Book mode" width="250"> | <img src="docs/properties.png" alt="EXIF and GPS properties" width="250"> |
-| Flip, slide or fade | EXIF and GPS |
+</details>
+
+<details>
+<summary>Book mode</summary>
+
+| Book mode |
+|:---:|
+| <img src="docs/book.png" alt="Page flip in Book mode" width="250"> |
+| Flip, slide or fade |
+
+</details>
+
+<details>
+<summary>Picture properties</summary>
+
+| Picture properties |
+|:---:|
+| <img src="docs/properties.png" alt="EXIF and GPS properties" width="250"> |
+| EXIF and GPS |
+
+</details>
+
+<details>
+<summary>Paper textures</summary>
 
 | Paper textures |
 |:---:|
 | <img src="docs/papers.png" alt="Paper textures" width="500"> |
-
-<details>
-<summary>Wide screen</summary>
-
-![Desktop layout](docs/desktop.png)
 
 </details>
 
@@ -127,6 +149,8 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 
 ## Touchpad
 
+The touchpad stays inside the editor. Settings has separate X and Y speed sliders, presets and vibration strength.
+
 A floating pad for moving the cursor without covering the text with your finger. The 🖱 button on the key row shows or hides it.
 
 | Gesture | Does |
@@ -174,7 +198,7 @@ The server has no password and is meant for your own device only. Read [SECURITY
 
 ## Status
 
-Tested on Linux with Chrome at phone and desktop sizes. The Windows and macOS launchers have not been tried on real machines yet, and devices and browsers vary; please report problems in [Issues](https://github.com/nexterade/hikari-viewer/issues).
+Tested on Linux with Chrome at phone and desktop sizes. The Windows and macOS launchers have not been tried on real machines yet, and devices and browsers vary; please report problems in [Issues](https://github.com/nexterade/hikari-desk/issues).
 
 ## Development
 

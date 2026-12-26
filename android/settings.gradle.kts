@@ -4,5 +4,5 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "hikari-viewer"
+rootProject.name = "hikari-desk"
 include(":app")

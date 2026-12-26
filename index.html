@@ -590,6 +590,8 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #ctrlrow::-webkit-scrollbar{display:none}
 #ctrlrow button{flex:none;white-space:nowrap;font-size:12.5px;padding:6px 8px}
 #ctrlrow b{color:var(--ac);margin-left:3px}
+#st label.o.rg{display:block}.rg>input{display:block;width:100%;margin:6px 0 0;accent-color:var(--fill)}.rg>span{display:flex;justify-content:space-between;gap:8px}.rg>small{display:block;color:var(--mut)}
+.jumpto{animation:jumpto 1.8s ease-out}@keyframes jumpto{0%,35%{background:color-mix(in srgb,var(--fill) 30%,transparent)}100%{background:transparent}}
 #vpad{display:none;position:fixed;z-index:35;flex-direction:column;gap:6px;padding:6px;border-radius:18px;border:1px solid color-mix(in srgb,var(--fill) 45%,transparent);background:color-mix(in srgb,var(--card) 48%,transparent);-webkit-backdrop-filter:blur(7px) saturate(1.3);backdrop-filter:blur(7px) saturate(1.3);box-shadow:0 14px 36px #0007;color:var(--fg);user-select:none;-webkit-user-select:none;touch-action:none}
 #vpad[data-look="clear"]{background:color-mix(in srgb,var(--card) 16%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
 #vpad[data-look="solid"]{background:var(--card)}
@@ -714,11 +716,15 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 </div></details>
 <details class="cat"><summary>TOUCHPAD &amp; KEYS</summary><div class="sgb">
 <label class="o" style="display:block">Touchpad mode<select data-k="pad"></select></label>
-<label class="o" style="display:block">Cursor speed<select data-k="padSens"></select></label>
+<label class="o" style="display:block">Cursor speed preset<select data-k="padSens"></select></label>
+<label class="o rg"><span>Left and right (X) <output></output></span><input type="range" data-rg="padSX" min="20" max="300" step="5" data-unit="%"></label>
+<label class="o rg"><span>Up and down (Y) <output></output></span><input type="range" data-rg="padSY" min="20" max="300" step="5" data-unit="%"></label>
 <label class="o" style="display:block">Size<select data-k="padSize"></select></label>
 <label class="o" style="display:block">Look<select data-k="padAlpha"></select></label>
 <label class="o"><input type="checkbox" data-k="padTaps"><span>Tap gestures<small>Double and triple tap, hold to select, two-finger tap, pinch for text size, two-finger swipe for undo and redo.</small></span></label>
 <button type="button" id="padreset">Reset touchpad position</button>
+<label class="o rg"><span>Vibration strength <output></output></span><input type="range" data-rg="vib" min="0" max="60" step="2" data-unit=" ms"><small>Buttons and touchpad. 0 turns it off.</small></label>
+<label class="o"><input type="checkbox" data-k="vibMove"><span>Tick while the cursor moves<small>A very short pulse for every step on the touchpad.</small></span></label>
 <label class="o"><input type="checkbox" data-k="keys"><span>Key row<small>Touchpad switch, Shift, Ctrl, arrows, Cut, Copy and Paste above the toolbar.</small></span></label>
 </div></details>
 <details class="cat"><summary>LAYOUT</summary><div class="sgb">
@@ -781,16 +787,17 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={v:5,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'neon',keys:true,pad:'float',padOn:true,padMin:false,padSens:'1',padSize:'m',padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true};
+const DEF={v:6,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'neon',keys:true,pad:'float',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:14,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true};
 let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
   if(!(o.v>=2)){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
   if(!(o.v>=3)){if(S.fxstyle==='particles')S.fxstyle='aurora'}
   if(!(o.v>=4)){if(S.accent==='ocean')S.accent='neon'}
-  if(!(o.v>=5)){if(S.fxstyle==='aurora')S.fxstyle='shapes';S.v=5}}}catch(e){}
+  if(!(o.v>=5)){if(S.fxstyle==='aurora')S.fxstyle='shapes'}
+  if(!(o.v>=6)){S.padSens='slow';S.padSX=70;S.padSY=50;S.padSize='l';S.padX=S.padY=null;S.v=6}}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
 const CSS_NAMES={default:'Default (GitHub)',monokai:'Monokai',dracula:'Dracula',nord:'Nord',solar:'Solarized light'},SUGS={dock:'Docked at the bottom',float:'Floating (draggable)',off:'Off'};
-const OPTS={get fxstyle(){return FXS},pad:{float:'Floating touchpad',strip:'Invisible strip at the bottom',off:'Off'},padSens:{'0.5':'Very slow','0.75':'Slow','1':'Normal','1.5':'Fast','2':'Very fast'},padSize:{s:'Small',m:'Medium',l:'Large'},padAlpha:{glass:'Glass',clear:'Almost clear',solid:'Solid'},paperTone:{own:'The paper\'s own color',theme:'Follow day / night mode'},paperStr:{soft:'Soft',normal:'Normal',strong:'Strong'},fps:{'60':'60 fps (smooth)','30':'30 fps (saves battery)'},sort:SORTS,cs:CSS_NAMES,sug:SUGS,fxlines:{home:'On the Home screen',all:'Everywhere except the editor',off:'Off'}};
+const OPTS={get fxstyle(){return FXS},pad:{float:'Floating touchpad',strip:'Invisible strip at the bottom',off:'Off'},padSens:{vslow:'Very slow',slow:'Slow',normal:'Normal',fast:'Fast',vfast:'Very fast',custom:'Custom'},padSize:{s:'Small',m:'Medium',l:'Large'},padAlpha:{glass:'Glass',clear:'Almost clear',solid:'Solid'},paperTone:{own:'The paper\'s own color',theme:'Follow day / night mode'},paperStr:{soft:'Soft',normal:'Normal',strong:'Strong'},fps:{'60':'60 fps (smooth)','30':'30 fps (saves battery)'},sort:SORTS,cs:CSS_NAMES,sug:SUGS,fxlines:{home:'On the Home screen',all:'Everywhere except the editor',off:'Off'}};
 const opts=k=>Object.keys(OPTS[k]).map(v=>'<option value="'+v+'"'+(S[k]===v?' selected':'')+'>'+OPTS[k][v]+'</option>').join('');
 const sortOpts=()=>opts('sort');
 /* accent themes: accent color, plus surface tint used at night [bg,rail,card,border,code] */
@@ -1158,7 +1165,17 @@ function syncSet(){
   const m=$('#mode');if(m)m.value=th;
   if(!OPTS.uifont)fontOpts();
   document.querySelectorAll('[data-k]').forEach(e=>{if(e.tagName==='SELECT'){if(!e.options.length)e.innerHTML=opts(e.dataset.k);e.value=S[e.dataset.k]}else e.checked=!!S[e.dataset.k]});
+  document.querySelectorAll('[data-rg]').forEach(e=>{e.value=S[e.dataset.rg];rgLabel(e)});
 }
+const PADSPD={vslow:[45,35],slow:[70,50],normal:[100,75],fast:[150,110],vfast:[200,150]};
+function rgLabel(e){e.closest('label').querySelector('output').textContent=e.dataset.rg==='vib'&&!+e.value?'Off':e.value+e.dataset.unit}
+document.addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.rg;if(!k)return;
+  S[k]=+e.target.value;rgLabel(e.target);
+  if(k!=='vib'){S.padSens='custom';$('[data-k=padSens]').value='custom'}
+  saveS();
+});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.rg==='vib')buzz(1)});
 function applyS(){
   FX.sync();
   document.body.classList.toggle('wrap',!!S.wrap);
@@ -1259,7 +1276,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.18.0';
+const VERSION='1.19.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1281,7 +1298,7 @@ function renderHome(){
    +presetHtml()
    +'<h2>SUPPORTED</h2><div class="chips">'+'md pdf docx xlsx pptx epub cbz zip csv tsv json html xml yaml toml ini txt log js ts py sh css java kt go rs php sql png jpg svg webp'.split(' ').map(x=>'<span>.'+x+'</span>').join('')+'</div>'
    +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>'
-   +'<p class="none ver">HIKARI ./DESK v'+VERSION+' · <a href="https://github.com/nexterade/hikari-viewer" target="_blank" rel="noopener">github.com/nexterade/hikari-viewer</a></p>';
+   +'<p class="none ver">HIKARI ./DESK v'+VERSION+' · <a href="https://github.com/nexterade/hikari-desk" target="_blank" rel="noopener">github.com/nexterade/hikari-desk</a></p>';
   crShow();
 }
 /* one-tap looks: a background effect plus an accent */
@@ -2571,7 +2588,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
-  S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;saveS();applyS();syncSet();if(k==='uifont'||k==='codefont')applyFonts();if(k==='fxstyle'&&S.paper!=='none')setPaper('none');if(k==='paperTone'||k==='paperStr'){applyPaper();applyTh();paperList()}
+  S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='padSens'&&PADSPD[S[k]])[S.padSX,S.padSY]=PADSPD[S[k]];saveS();applyS();syncSet();if(k==='uifont'||k==='codefont')applyFonts();if(k==='fxstyle'&&S.paper!=='none')setPaper('none');if(k==='paperTone'||k==='paperStr'){applyPaper();applyTh();paperList()}
   if(k==='sort'||k==='dirs'||k==='unk')renderLs();
   if(k==='tree'&&lastLs){lsQ='';ls(here(),true)}
 });
@@ -2812,21 +2829,60 @@ function bracketPaint(){
   }
 }
 /* ===== preview and compare ===== */
+let pvKb=false;
 function panelClose(){
   const pv=$('#pv');if(!pv.classList.contains('on'))return;
+  if(pvKb&&ed){const ta=$('#edta');ta.inputMode='';ta.focus({preventScroll:true})}pvKb=false;
   const out=$('#out');if(out.parentNode!==document.querySelector('main'))document.querySelector('main').appendChild(out);
   out.innerHTML='';pv.classList.remove('on');$('#pvb').innerHTML='';$('#edw').classList.remove('pv');
   if(ed)setTimeout(syncScroll,0);
 }
-function panelOpen(title){$('#find').classList.remove('on');$('#pv').classList.add('on');$('#edw').classList.add('pv');$('#pvt').textContent=title;document.activeElement.blur()}
+function panelOpen(title){pvKb=document.body.classList.contains('kb')&&document.activeElement===$('#edta');$('#find').classList.remove('on');$('#pv').classList.add('on');$('#edw').classList.add('pv');$('#pvt').textContent=title;document.activeElement.blur()}
+/* where the cursor is, described by the letters around it, so it can be found again in the rendered page */
+const letters=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+const bare=x=>x.replace(/\]\([^)]*\)/g,']').replace(/<[^>]*>/g,' ').replace(/^\s*(```|~~~).*$/gm,'').replace(/^\s*\d+[.)]\s/gm,'').replace(/\[[ xX]\]/g,'');
+function spot(){
+  const ta=$('#edta'),t=ta.value,p=ta.selectionStart;
+  let s=t.lastIndexOf('\n',p-1)+1;if(!p)s=0;
+  let e=t.indexOf('\n',p);if(e<0)e=t.length;
+  let col=p-s,line=t.slice(s,e);
+  while(!letters(bare(line))&&s>0){e=s-1;s=t.lastIndexOf('\n',e-1)+1;if(!e)s=0;line=t.slice(s,e);col=line.length}
+  let from=Math.max(0,col-20),key=letters(bare(line.slice(from,from+40)));
+  if(key.length<8){from=0;key=letters(bare(line)).slice(0,40)}
+  const before=letters(bare(t.slice(0,s+from)));
+  let n=0;if(key)for(let i=before.indexOf(key);i>=0;i=before.indexOf(key,i+1))n++;
+  return {key,n,ratio:t.length?p/t.length:0};
+}
+/* runs here for Markdown and, as text, inside the sandboxed frame for HTML */
+function findSpot(root,at){
+  const w=document.createTreeWalker(root,4),map=[];let all='',node;
+  while(node=w.nextNode()){
+    if(node.parentNode.closest('script,style'))continue;
+    let i=0;for(const ch of node.data){if(/[\p{L}\p{N}]/u.test(ch))for(const c of ch.toLowerCase()){all+=c;map.push([node,i])}i+=ch.length}
+  }
+  if(!at.key||!all)return null;
+  const hits=[];for(let i=all.indexOf(at.key);i>=0;i=all.indexOf(at.key,i+1))hits.push(i);
+  if(!hits.length)return null;
+  const [n,o]=map[hits[Math.min(at.n,hits.length-1)]],r=document.createRange();r.setStart(n,o);r.setEnd(n,o+1);
+  return {el:n.parentElement,rect:r.getBoundingClientRect()};
+}
+function jumpTo(box,out,at,flash){
+  const h=findSpot(out,at);
+  if(!h){box.scrollTop=(box.scrollHeight-box.clientHeight)*at.ratio;return}
+  box.scrollTop+=h.rect.top-box.getBoundingClientRect().top-box.clientHeight*.3;
+  if(flash){const b=h.el.closest('p,li,h1,h2,h3,h4,h5,h6,tr,pre,blockquote')||h.el;b.classList.add('jumpto');setTimeout(()=>b.classList.remove('jumpto'),1900)}
+}
+const jumpScript=at=>'<scr'+'ipt>addEventListener("load",function(){var f='+findSpot.toString()+';function go(){var h=f(document.body,'+JSON.stringify(at).replace(/</g,'\\u003c')+');scrollTo(0,h?scrollY+h.rect.top-innerHeight*.3:(document.documentElement.scrollHeight-innerHeight)*'+at.ratio+')}go();setTimeout(go,80);setTimeout(go,350)})</scr'+'ipt>';
 function preview(){
   if(!ed)return;
   if($('#pv').classList.contains('on'))return panelClose();
   const d=byId(ed.id),t=$('#edta').value,l=hlLang(d),box=$('#pvb');
   if(d.type==='html'){
-    panelOpen('Preview');const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals');curBase=d.baseUrl||null;f.srcdoc=buildHTML(t);box.appendChild(f);
+    const at=spot();panelOpen('Preview');const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals');curBase=d.baseUrl||null;f.srcdoc=buildHTML(t)+jumpScript(at);box.appendChild(f);
   }else if(l==='md'&&d.type==='md'){
-    panelOpen('Preview');const out=$('#out');box.appendChild(out);curBase=d.baseUrl||null;slugs={};toc=[];out.innerHTML=md(t);runMM();runHL();
+    const at=spot();panelOpen('Preview');const out=$('#out');box.appendChild(out);curBase=d.baseUrl||null;slugs={};toc=[];out.innerHTML=md(t);
+    const go=flash=>{if($('#pv').classList.contains('on'))jumpTo(box,out,at,flash)};
+    go(true);requestAnimationFrame(()=>go());Promise.allSettled([runMM(),runHL()]).then(()=>go());
   }else toast('Preview works for Markdown and HTML');
 }
 function diffLines(a,b){
@@ -3583,6 +3639,16 @@ function ctrlKey(ch){
   ta.addEventListener('click',()=>{if(anchor===null)return;const p=ta.selectionStart;ta.setSelectionRange(Math.min(anchor,p),Math.max(anchor,p),p<anchor?'backward':'forward');anchor=null});
 }
 function padSync(){if(window.hvPad)window.hvPad()}
+/* ===== haptics: a pulse on buttons; the strength is its length, the web offers nothing else ===== */
+function buzz(k){const ms=Math.round((+S.vib||0)*(k||1));if(ms>0&&navigator.vibrate)try{navigator.vibrate(Math.max(5,ms))}catch(e){}}
+document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&!e.target.closest('#vpad,#vfab')&&e.target.closest('button,summary,select,input[type=checkbox],[role=button],[data-a]'))buzz(1)},true);
+for(const id of ['#vpad','#vfab'])$(id).addEventListener('pointerdown',e=>{if(e.target.closest('button'))buzz(1)},true);
+/* the Android app asks for this after you come back to it with the keyboard open */
+window.hvKeyboard=()=>{
+  const a=document.activeElement;
+  if(a&&a.matches('input,textarea')){a.inputMode='';return}
+  if(ed&&!$('#pv').classList.contains('on'))$('#edta').focus({preventScroll:true});
+};
 /* ===== caret engine: our own anchor and position, so it never fights the phone's cursor ===== */
 {
   const ta=$('#edta'),box=$('#edbox'),tip=$('#tpv'),pad=$('#vpad'),surf=pad.querySelector('.vs'),menu=pad.querySelector('.vm'),fab=$('#vfab'),bar=$('#modbar'),crow=$('#ctrlrow');
@@ -3703,30 +3769,32 @@ function padSync(){if(window.hvPad)window.hvPad()}
   const tipHide=()=>tip.style.display='none';
   /* finger travel to cursor steps */
   function travel(m,dx,dy,extend){
-    const sens=+S.padSens||1,sx=(MOD.ctrl?30:10)/sens,sy=(parseFloat(getComputedStyle(ta).lineHeight)||19)/sens;
-    m.ax+=dx;m.ay+=dy;let moved=false;
+    const sx=(MOD.ctrl?30:10)*100/(S.padSX||100),sy=(parseFloat(getComputedStyle(ta).lineHeight)||19)*100/(S.padSY||100);
+    m.ax+=dx;m.ay+=Math.abs(dy)<Math.abs(dx)*.6?0:dy;   /* a sideways slide that drifts stays on its line */let moved=false;
     while(Math.abs(m.ax)>=sx){const d=Math.sign(m.ax);m.ax-=d*sx;if(MOD.alt)indent(d);else step('h',d,extend,MOD.ctrl);moved=true}
     while(Math.abs(m.ay)>=sy){const d=Math.sign(m.ay);m.ay-=d*sy;if(MOD.alt)moveLines(d);else for(let i=0;i<(MOD.ctrl?5:1);i++)step('v',d,extend,false);moved=true}
+    if(moved&&S.vibMove)buzz(.35);
     return moved;
   }
 
   /* ---- floating touchpad ---- */
   const SIZE={s:[200,170],m:[250,210],l:[310,260]};
-  const shown=()=>!!ed&&box.clientHeight>0&&S.pad==='float';
+  const covered=()=>(sbOpen&&innerWidth<900)||$('#pv').classList.contains('on');
+  const shown=()=>!!ed&&box.clientHeight>=100&&S.pad==='float'&&!covered();
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
+  /* the part of the editor that is on screen: the pad and its button never leave it */
+  function area(){
+    const b=box.getBoundingClientRect(),vh=(window.visualViewport&&visualViewport.height)||innerHeight;
+    return {l:Math.max(0,b.left)+4,t:Math.max(0,b.top)+4,r:Math.min(innerWidth,b.right)-4,b:Math.min(vh,b.bottom)-4,vh};
+  }
   function place(){
-    const vw=innerWidth,vh=(window.visualViewport&&visualViewport.height)||innerHeight;
-    const [W,H0]=SIZE[S.padSize]||SIZE.m,kb=document.body.classList.contains('kb');
+    const A=area(),[W0,H0]=SIZE[S.padSize]||SIZE.l,kb=document.body.classList.contains('kb');
     /* with the keyboard open the pad gets shorter, so lines stay readable above it */
-    const H=Math.max(140,Math.min(H0,Math.round(vh*(kb?.3:.46))));
+    const W=Math.min(W0,A.r-A.l),H=Math.round(Math.min(H0,Math.max(120,A.vh*(kb?.3:.46)),A.b-A.t));
     pad.classList.toggle('low',H<185);
-    const b=box.getBoundingClientRect();
-    const floor=kb&&bar.offsetHeight?bar.getBoundingClientRect().top-4:b.bottom-6;
-    const x=S.padX===null?vw-W-10:S.padX,y=S.padY===null?floor-H:S.padY;
-    pad.style.width=W+'px';pad.style.height=H+'px';
-    pad.style.left=Math.max(4,Math.min(vw-W-4,x))+'px';
-    pad.style.top=Math.max(4,Math.min(vh-H-4,y))+'px';
-    const fx=Math.max(4,Math.min(vw-52,x+W-46)),fy=Math.max(4,Math.min(vh-52,y+H-46));
-    fab.style.left=fx+'px';fab.style.top=fy+'px';
+    const x=clamp(S.padX===null?A.r-W-4:S.padX,A.l,A.r-W),y=clamp(S.padY===null?A.b-H:S.padY,A.t,A.b-H);
+    pad.style.width=W+'px';pad.style.height=H+'px';pad.style.left=x+'px';pad.style.top=y+'px';
+    fab.style.left=clamp(x+W-46,A.l,A.r-46)+'px';fab.style.top=clamp(y+H-46,A.t,A.b-46)+'px';
   }
   function sync(){
     const on=shown()&&S.padOn;
@@ -3736,6 +3804,9 @@ function padSync(){if(window.hvPad)window.hvPad()}
     const t=bar.querySelector('[data-ed="pad"]');t.hidden=S.pad!=='float';t.setAttribute('aria-pressed',!!S.padOn&&!S.padMin);
     if(!on){menu.classList.remove('on');tipHide()}else place();
   }
+  const watch=new MutationObserver(sync);
+  for(const el of [document.body,$('#pv')])watch.observe(el,{attributes:true,attributeFilter:['class']});
+  addEventListener('scroll',sync,{passive:true});
   window.hvPad=sync;
   new ResizeObserver(sync).observe(box);
   addEventListener('resize',sync);
@@ -3756,7 +3827,7 @@ function padSync(){if(window.hvPad)window.hvPad()}
     if(pts.size===1){
       ensureFocus();
       G={n:1,t:Date.now(),x:e.clientX,y:e.clientY,moved:false,drag:false,ax:0,ay:0,second:taps()&&Date.now()-lastTap.t<300,mode:null};
-      G.hold=setTimeout(()=>{if(G&&!G.moved&&G.n===1&&taps()){G.drag=true;surf.classList.add('drag');if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}}},380);
+      G.hold=setTimeout(()=>{if(G&&!G.moved&&G.n===1&&taps()){G.drag=true;surf.classList.add('drag');buzz(1.8)}},380);
     }else if(G&&pts.size===2){endHold();clearTimeout(twoTimer);const m=mid();G.n=2;G.m0=m;G.m=m;tipHide()}
   });
   surf.addEventListener('pointermove',e=>{
@@ -3793,6 +3864,7 @@ function padSync(){if(window.hvPad)window.hvPad()}
     endHold();surf.classList.remove('drag');tipHide();
     const g=G;G=null;
     if(e.type!=='pointerup'||g.moved||g.drag||Date.now()-g.t>350||!taps())return;
+    buzz(1);
     if(g.n===2){
       if(Date.now()-lastTwo<330){lastTwo=0;clearTimeout(twoTimer);selPara()}
       else{lastTwo=Date.now();twoTimer=setTimeout(()=>openMenu(true),330)}

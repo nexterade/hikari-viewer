@@ -2,6 +2,22 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.19.0] - 2026-12-26
+
+### Added
+- Preview opens at the cursor position and marks that block for a moment.
+- Separate X and Y touchpad speed sliders; the presets remain.
+- Vibration on buttons and touchpad, with adjustable strength.
+
+### Changed
+- Repository address: github.com/nexterade/hikari-desk.
+- Touchpad defaults to Big and Slow, up and down is heavier than left and right, and it stays inside the editor. Saved size, speed and position are reset once.
+- README keeps the wide screen picture open and folds the other extra screenshots.
+
+### Fixed
+- Android app: the keyboard comes back after switching apps if it was open.
+- Closing Preview brings the keyboard back if it was open.
+
 ## [1.18.0] - 2026-12-26
 
 ### Changed

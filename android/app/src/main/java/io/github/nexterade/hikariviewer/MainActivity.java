@@ -11,14 +11,18 @@ import android.database.Cursor;
 import android.media.MediaScannerConnection;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
+import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.system.Os;
 import android.provider.Settings;
+import android.view.WindowInsets;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
@@ -53,6 +57,9 @@ public class MainActivity extends Activity {
     private boolean started;
     private boolean asking;
     private boolean pageReady;
+    private boolean keyboardUp;
+    private boolean keyboardBefore;                           // as it was when you left
+    private long keyboardGoneAt;
     private Intent incoming;                                  // "open with", waiting for the server
     private final JSONArray toOpen = new JSONArray();         // waiting for the page
 
@@ -63,6 +70,7 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(0xFF0D0F14);
         setContentView(web);
         setUpWebView();
+        web.getViewTreeObserver().addOnGlobalLayoutListener(this::watchKeyboard);
         // not after a restart from recents: that would open (and copy) the same file again
         if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             incoming = getIntent();
@@ -74,6 +82,47 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         incoming = intent;
         if (started) takeIncoming();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void watchKeyboard() {
+        boolean up;
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsets insets = web.getRootWindowInsets();
+            up = insets != null && insets.isVisible(WindowInsets.Type.ime());
+        } else {
+            Rect seen = new Rect();
+            web.getWindowVisibleDisplayFrame(seen);
+            up = web.getRootView().getHeight() - seen.bottom > 150 * getResources().getDisplayMetrics().density;
+        }
+        if (keyboardUp && !up) keyboardGoneAt = SystemClock.uptimeMillis();
+        keyboardUp = up;
+    }
+
+    /** Leaving the app: note the keyboard. The system may hide it a moment before we are told. */
+    @Override
+    protected void onPause() {
+        keyboardBefore = keyboardUp || SystemClock.uptimeMillis() - keyboardGoneAt < 500;
+        super.onPause();
+    }
+
+    /** Back again: the keyboard returns only if it was open when you left. */
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (!focused || !keyboardBefore) return;
+        keyboardBefore = false;
+        web.postDelayed(this::showKeyboard, 120);
+        web.postDelayed(this::showKeyboard, 450);
+    }
+
+    private void showKeyboard() {
+        if (!hasWindowFocus() || keyboardUp) return;
+        web.requestFocus();
+        web.evaluateJavascript("window.hvKeyboard&&window.hvKeyboard()", done -> {
+            InputMethodManager input = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (input != null) input.showSoftInput(web, 0);
+        });
     }
 
     @Override

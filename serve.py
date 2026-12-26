@@ -551,7 +551,7 @@ def main():
     ap.add_argument('port', nargs='?', type=int, help='port (default 8080)')
     ap.add_argument('--no-browser', action='store_true', help='do not open the browser automatically')
     ap.add_argument('--readonly', action='store_true', help='disable saving from the editor')
-    ap.add_argument('--install', action='store_true', help='create the `hikari-viewer` command and exit')
+    ap.add_argument('--install', action='store_true', help='create the `hikari-desk` command and exit')
     ap.add_argument('--version', action='version', version='HIKARI ./DESK ' + VERSION)
     a = ap.parse_args()
     if a.install:
