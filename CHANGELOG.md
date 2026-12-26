@@ -2,6 +2,22 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.17.0] - 2026-12-26
+
+### Added
+- Floating touchpad with Left and Right buttons, a move handle, minimize and close. Gestures: slide, double and triple tap, hold to select, two-finger scroll, tap, pinch and swipe.
+- Touchpad settings: mode, speed, size, look, tap gestures, reset position.
+- Arrow keys on the key row (hold to repeat) and a row of Ctrl shortcut buttons.
+
+### Changed
+- Settings are grouped into a tree of categories.
+- The Why Hikari cards only show while there is no history.
+- The invisible strip is now an option; the floating touchpad is the default.
+
+### Fixed
+- The cursor jumped around while using the touchpad in long files.
+- Shift now also works with the arrow keys of the phone keyboard.
+
 ## [1.16.0] - 2026-12-26
 
 ### Added

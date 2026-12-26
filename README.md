@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.16.0-c5ee34?style=flat-square" alt="version 1.16.0">
+  <img src="https://img.shields.io/badge/version-1.17.0-c5ee34?style=flat-square" alt="version 1.17.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -106,7 +106,7 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Word completion in a docked or floating box.
 - Format buttons for selected text: bold, italic, link, headings, lists and more.
 - Line operations, preview, compare with saved, zen mode, autosave.
-- Lists continue on Enter. On a phone: a touchpad area for the cursor, and Shift, Ctrl, Alt, F2, Cut, Copy and Paste keys.
+- Lists continue on Enter. On a phone: a floating touchpad with gestures, and Shift, Ctrl, arrow, Alt, F2, Cut, Copy and Paste keys.
 - Line numbers with or without wrapping.
 - Insert pictures from your device into Markdown.
 - Switch tabs freely; unsaved edits stay with their tab.

@@ -262,7 +262,7 @@ body[data-cs=solar] :is(#edbox,:is(#out,.bk-flow) pre:not(.mermaid),:is(#out,.bk
 .pi kbd{font:10.5px var(--mono);color:var(--mut);white-space:nowrap}
 #pv{display:none;flex:1;min-height:0;flex-direction:column}
 #pv.on{display:flex}
-#edw.pv :is(#edbox,#edsug,#edbar2,#modbar,#find){display:none}
+#edw.pv :is(#edbox,#edsug,#edbar2,#modbar,#ctrlrow,#find){display:none}
 .pvh{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-bottom:1px solid var(--bd);font-size:12px;color:var(--mut)}
 #pvb{flex:1;overflow:auto;padding:12px 16px}
 #pvb iframe{width:100%;height:100%;border:0;background:#fff}
@@ -582,6 +582,39 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #tpv u{text-decoration:none;display:inline-block;width:2px;height:1.2em;margin:0 -1px;vertical-align:text-bottom;background:var(--ac)}
 #tpv mark{background:var(--soft);color:inherit}
 #out img.swipe{touch-action:pan-y pinch-zoom}
+
+#modbar .ar{min-width:32px;touch-action:none;font-size:16px;line-height:1}
+#modbar button[hidden]{display:none}
+#ctrlrow{display:none;gap:4px;overflow-x:auto;padding:5px 8px;border-top:1px solid var(--fill);background:var(--card);flex:none;scrollbar-width:none}
+#ctrlrow.on{display:flex}
+#ctrlrow::-webkit-scrollbar{display:none}
+#ctrlrow button{flex:none;white-space:nowrap;font-size:12.5px;padding:6px 8px}
+#ctrlrow b{color:var(--ac);margin-left:3px}
+#vpad{display:none;position:fixed;z-index:35;flex-direction:column;gap:6px;padding:6px;border-radius:18px;border:1px solid color-mix(in srgb,var(--fill) 45%,transparent);background:color-mix(in srgb,var(--card) 48%,transparent);-webkit-backdrop-filter:blur(7px) saturate(1.3);backdrop-filter:blur(7px) saturate(1.3);box-shadow:0 14px 36px #0007;color:var(--fg);user-select:none;-webkit-user-select:none;touch-action:none}
+#vpad[data-look="clear"]{background:color-mix(in srgb,var(--card) 16%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+#vpad[data-look="solid"]{background:var(--card)}
+#vpad .vh{display:flex;align-items:center;gap:4px;cursor:move;touch-action:none}
+#vpad .vh span{flex:1;font-size:11px;color:var(--mut);padding-left:6px}
+#vpad .vh button{padding:0;width:30px;height:24px;line-height:1;background:transparent}
+#vpad .vs{flex:1;min-height:0;border-radius:12px;border:1px dashed color-mix(in srgb,var(--fg) 20%,transparent);touch-action:none;display:flex;align-items:flex-end;justify-content:center;text-align:center;overflow:hidden}
+#vpad .vs small{font-size:10px;color:var(--mut);opacity:.75;padding:4px;pointer-events:none}
+#vpad .vs.drag{border:1px solid var(--fill);background:color-mix(in srgb,var(--fill) 18%,transparent)}
+#vpad .vb{display:flex;gap:10px;padding:0 4px}
+#vpad .vb button{flex:1;height:36px;touch-action:none;background:color-mix(in srgb,var(--card) 70%,transparent)}
+#vpad .vb button.down{background:var(--fill);color:var(--ink)}
+#vpad.low{gap:4px;padding:5px}#vpad.low .vs small{display:none}#vpad.low .vb button{height:30px;padding-top:0;padding-bottom:0}#vpad.low .vm{top:31px;bottom:40px;padding:4px;gap:4px}
+#vpad .vm{display:none;position:absolute;left:6px;right:6px;top:34px;bottom:48px;grid-template-columns:repeat(3,1fr);gap:5px;background:color-mix(in srgb,var(--card) 92%,transparent);border-radius:12px;padding:6px}
+#vpad .vm.on{display:grid}
+#vpad .vm button{padding:0;font-size:13px}
+#vfab{display:none;position:fixed;z-index:35;width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--fill);box-shadow:0 8px 22px #0007;touch-action:none}
+/* settings as a tree of categories */
+#st .cat{border-bottom:1px solid var(--bd)}
+#st .cat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 2px;font:700 12px var(--ui);letter-spacing:.08em;user-select:none}
+#st .cat>summary::-webkit-details-marker{display:none}
+#st .cat>summary::before{content:'';width:7px;height:7px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .18s}
+#st .cat[open]>summary{color:var(--ac)}
+#st .cat[open]>summary::before{transform:rotate(135deg);border-color:var(--ac)}
+#st .sgb{margin:0 0 10px 5px;padding-left:14px;border-left:1px solid var(--bd)}
 </style>
 </head>
 <body>
@@ -635,17 +668,19 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <div id="edbox"><div id="edcanvas"><pre id="edgut"></pre><div id="edwrap"><pre id="edhl" aria-hidden="true"><div id="edhlc"></div></pre><textarea id="edta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Editor"></textarea></div></div></div>
 <div id="pv"><div class="pvh"><span id="pvt"></span><button data-a="pvclose">✎ Back to editor</button></div><div id="pvb"></div></div>
 <div id="edsug"><div class="hd"><button data-a="symt" title="Words / symbols">#&amp;</button><span class="grip">⠿ drag</span></div><div class="ls"></div></div>
-<div id="modbar"><button type="button" data-mod="shift" aria-pressed="false">⇧ Shift</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button><span class="sep"></span><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button></div>
+<div id="ctrlrow"><button type="button" data-ck="a">All <b>A</b></button><button type="button" data-ck="c">Copy <b>C</b></button><button type="button" data-ck="x">Cut <b>X</b></button><button type="button" data-ck="v">Paste <b>V</b></button><button type="button" data-ck="z">Undo <b>Z</b></button><button type="button" data-ck="y">Redo <b>Y</b></button><button type="button" data-ck="s">Save <b>S</b></button><button type="button" data-ck="f">Find <b>F</b></button><button type="button" data-ck="d">Duplicate <b>D</b></button><button type="button" data-ck="g">Go to line <b>G</b></button><button type="button" data-ck="/">Comment <b>/</b></button></div>
+<div id="modbar"><button type="button" data-ed="pad" aria-pressed="false" title="Touchpad">🖱</button><button type="button" data-mod="shift" aria-pressed="false">⇧</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" class="ar" data-ar="h,-1" aria-label="Left">←</button><button type="button" class="ar" data-ar="v,-1" aria-label="Up">↑</button><button type="button" class="ar" data-ar="v,1" aria-label="Down">↓</button><button type="button" class="ar" data-ar="h,1" aria-label="Right">→</button><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button></div>
 <div id="edbar2"><span class="ur2"><button data-a="undo">⤾ Undo</button><button data-a="redo">Redo ⤿</button></span><button data-a="fopen">🔍 Find</button><button data-a="palette">⌘ Cmd</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button data-a="settings" aria-label="Settings">⚙</button></div>
 </div>
 </div>
 </div>
 <div id="st"><div class="box">
 <div class="sh" style="margin:0 0 4px"><span>SETTINGS</span><button data-a="stclose">Done</button></div>
-<h3>THEME</h3>
+<details class="cat"><summary>THEME</summary><div class="sgb">
 <label class="o" style="display:block">Mode<select id="mode"><option value="dark">Night</option><option value="light">Light</option><option value="auto">Auto (follow system)</option></select></label>
 <div class="themes" id="themes" role="radiogroup" aria-label="Accent theme"></div>
-<h3>BACKGROUND</h3>
+</div></details>
+<details class="cat"><summary>BACKGROUND</summary><div class="sgb">
 <div class="papers" id="papers" role="radiogroup" aria-label="Paper texture"></div>
 <label class="o" style="display:block">Paper color<select data-k="paperTone"></select></label>
 <label class="o" style="display:block">Paper texture strength<select data-k="paperStr"></select></label>
@@ -654,40 +689,60 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <label class="o" style="display:block">Show on<select data-k="fxlines"></select></label>
 <label class="o" style="display:block">Frame rate<select data-k="fps"></select></label>
 <label class="o"><input type="checkbox" data-k="parallax"><span>Parallax<small>Background layers move at different speeds when you scroll.</small></span></label>
-<h3>FONT</h3>
+</div></details>
+<details class="cat"><summary>FONT</summary><div class="sgb">
 <label class="o" style="display:block">App font<select data-k="uifont"></select></label>
 <label class="o" style="display:block">Editor and code font<select data-k="codefont"></select></label>
 <div id="fontprev">HIKARI ./VIEWER · Aa Bb Cc 123<code>if (a != b) { return "0O 1lI"; }</code></div>
 <label class="btn" style="display:inline-block">Add font file<input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2" hidden></label>
 <div id="myfonts"></div>
 <small style="display:block;color:var(--mut);font-size:12px;margin-top:4px">Use it for Lemon Milk or any font file on your device. Fonts marked ↓ are downloaded once when first picked.</small>
-<h3>EDITOR</h3>
-<label class="o"><input type="checkbox" data-k="keys"><span>Key row<small>Shift, Ctrl, Alt, F2, Cut, Copy and Paste buttons above the toolbar.</small></span></label>
+</div></details>
+<details class="cat"><summary>EDITOR</summary><div class="sgb">
+<label class="o"><input type="checkbox" data-k="hl"><span>Syntax highlighting<small>Colors in the editor. Switches off by itself above 400,000 characters.</small></span></label>
+<label class="o" style="display:block">Color scheme<select data-k="cs"></select></label>
+<label class="o"><input type="checkbox" data-k="pairs"><span>Auto close brackets and quotes<small>Also wraps selected text when you type a bracket or quote.</small></span></label>
+<label class="o"><input type="checkbox" data-k="auto"><span>Auto save<small>Writes server files 2 seconds after you stop typing.</small></span></label>
 <label class="o"><input type="checkbox" data-k="collapse"><span>Fold long code blocks<small>Long blocks in documents start folded.</small></span></label>
+</div></details>
+<details class="cat"><summary>COMPLETION</summary><div class="sgb">
 <label class="o"><input type="checkbox" data-k="live"><span>Live autocompletion<small>Suggestions appear while you type (Tab accepts the first one). When off, use Ctrl+Space or the Complete button.</small></span></label>
 <label class="o"><input type="checkbox" data-k="words"><span>Local word completion<small>Also suggest words that already appear in the file.</small></span></label>
 <label class="o"><input type="checkbox" data-k="close"><span>Auto close tags<small>Typing &lt;div&gt; adds &lt;/div&gt;; typing &lt;/ closes the open tag (HTML, XML, JSX, Vue).</small></span></label>
 <label class="o"><input type="checkbox" data-k="rename"><span>Auto rename tags<small>Editing a tag name also renames its matching open/close tag.</small></span></label>
-<label class="o"><input type="checkbox" data-k="hl"><span>Syntax highlighting<small>Colors in the editor. Switches off by itself above 400,000 characters.</small></span></label>
-<label class="o" style="display:block">Color scheme<select data-k="cs"></select></label>
 <label class="o" style="display:block">Suggestion box<select data-k="sug"></select></label>
-<label class="o"><input type="checkbox" data-k="pairs"><span>Auto close brackets and quotes<small>Also wraps selected text when you type a bracket or quote.</small></span></label>
-<label class="o"><input type="checkbox" data-k="auto"><span>Auto save<small>Writes server files 2 seconds after you stop typing.</small></span></label>
-<h3>LAYOUT</h3>
+</div></details>
+<details class="cat"><summary>TOUCHPAD &amp; KEYS</summary><div class="sgb">
+<label class="o" style="display:block">Touchpad mode<select data-k="pad"></select></label>
+<label class="o" style="display:block">Cursor speed<select data-k="padSens"></select></label>
+<label class="o" style="display:block">Size<select data-k="padSize"></select></label>
+<label class="o" style="display:block">Look<select data-k="padAlpha"></select></label>
+<label class="o"><input type="checkbox" data-k="padTaps"><span>Tap gestures<small>Double and triple tap, hold to select, two-finger tap, pinch for text size, two-finger swipe for undo and redo.</small></span></label>
+<button type="button" id="padreset">Reset touchpad position</button>
+<label class="o"><input type="checkbox" data-k="keys"><span>Key row<small>Touchpad switch, Shift, Ctrl, arrows, Cut, Copy and Paste above the toolbar.</small></span></label>
+</div></details>
+<details class="cat"><summary>LAYOUT</summary><div class="sgb">
 <label class="o"><input type="checkbox" data-k="smooth"><span>Smooth scrolling<small>Glide to search results, headings, line numbers and the top.</small></span></label>
 <label class="o"><input type="checkbox" data-k="wrap"><span>Wrap long lines<small>Off = scroll sideways. On = long lines continue below.</small></span></label>
 <label class="o"><input type="checkbox" data-k="ln"><span>Line numbers<small>In the editor and in code files, wrapped or not.</small></span></label>
 <label class="o"><input type="checkbox" data-k="ui"><span>Button and card effects<small>Float, sink, shine and the pulsing action button.</small></span></label>
-<h3>FILE MANAGER</h3>
+</div></details>
+<details class="cat"><summary>FILE MANAGER</summary><div class="sgb">
 <label class="o"><input type="checkbox" data-k="tree"><span>Tree folders<small>Open folders inside each other in the sidebar. Off = one folder at a time.</small></span></label>
 <label class="o" style="display:block">Sort by<select data-k="sort"></select></label>
 <label class="o"><input type="checkbox" data-k="dirs"><span>Folders first<small>Date sorting always keeps folders on top, A–Z.</small></span></label>
 <label class="o"><input type="checkbox" data-k="unk"><span>Show unsupported files</span></label>
+</div></details>
 </div></div>
 <div id="tmenu" role="menu"></div>
 <div id="toast"></div>
 <div id="lb"></div>
 <div id="tpv" aria-hidden="true"></div>
+<div id="vpad" role="group" aria-label="Virtual touchpad"><div class="vh"><span>⠿ Touchpad</span><button type="button" data-p="min" aria-label="Minimize">–</button><button type="button" data-p="x" aria-label="Close">✕</button></div>
+<div class="vs"><small>slide: move · double tap: word · hold: select<br>2 fingers: scroll / menu</small></div>
+<div class="vm"><button type="button" data-m="cut">Cut</button><button type="button" data-m="copy">Copy</button><button type="button" data-m="paste">Paste</button><button type="button" data-m="word">Word</button><button type="button" data-m="line">Line</button><button type="button" data-m="all">All</button></div>
+<div class="vb"><button type="button" data-p="L">Left</button><button type="button" data-p="R">Right</button></div></div>
+<button type="button" id="vfab" aria-label="Show touchpad">🖱</button>
 <div id="pal"><div class="box"><input id="palq" autocapitalize="off" autocomplete="off" spellcheck="false"><div id="pall"></div></div></div>
 <button id="zx" data-a="zenoff">Exit zen</button>
 <button id="up" data-a="top" aria-label="Back to top">↑</button>
@@ -726,7 +781,7 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={v:5,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'neon',keys:true,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true};
+const DEF={v:5,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'neon',keys:true,pad:'float',padOn:true,padMin:false,padSens:'1',padSize:'m',padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true};
 let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
   if(!(o.v>=2)){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
   if(!(o.v>=3)){if(S.fxstyle==='particles')S.fxstyle='aurora'}
@@ -735,7 +790,7 @@ let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={.
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
 const CSS_NAMES={default:'Default (GitHub)',monokai:'Monokai',dracula:'Dracula',nord:'Nord',solar:'Solarized light'},SUGS={dock:'Docked at the bottom',float:'Floating (draggable)',off:'Off'};
-const OPTS={get fxstyle(){return FXS},paperTone:{own:'The paper\'s own color',theme:'Follow day / night mode'},paperStr:{soft:'Soft',normal:'Normal',strong:'Strong'},fps:{'60':'60 fps (smooth)','30':'30 fps (saves battery)'},sort:SORTS,cs:CSS_NAMES,sug:SUGS,fxlines:{home:'On the Home screen',all:'Everywhere except the editor',off:'Off'}};
+const OPTS={get fxstyle(){return FXS},pad:{float:'Floating touchpad',strip:'Invisible strip at the bottom',off:'Off'},padSens:{'0.5':'Very slow','0.75':'Slow','1':'Normal','1.5':'Fast','2':'Very fast'},padSize:{s:'Small',m:'Medium',l:'Large'},padAlpha:{glass:'Glass',clear:'Almost clear',solid:'Solid'},paperTone:{own:'The paper\'s own color',theme:'Follow day / night mode'},paperStr:{soft:'Soft',normal:'Normal',strong:'Strong'},fps:{'60':'60 fps (smooth)','30':'30 fps (saves battery)'},sort:SORTS,cs:CSS_NAMES,sug:SUGS,fxlines:{home:'On the Home screen',all:'Everywhere except the editor',off:'Off'}};
 const opts=k=>Object.keys(OPTS[k]).map(v=>'<option value="'+v+'"'+(S[k]===v?' selected':'')+'>'+OPTS[k][v]+'</option>').join('');
 const sortOpts=()=>opts('sort');
 /* accent themes: accent color, plus surface tint used at night [bg,rail,card,border,code] */
@@ -1107,7 +1162,7 @@ function syncSet(){
 function applyS(){
   FX.sync();
   document.body.classList.toggle('wrap',!!S.wrap);
-  document.body.classList.toggle('nokeys',!S.keys);
+  document.body.classList.toggle('nokeys',!S.keys);padSync();
   document.body.classList.toggle('ln',!!S.ln);document.body.classList.toggle('fxui',!!S.ui);
   document.querySelectorAll('.wbtn').forEach(b=>b.textContent=S.wrap?'↩ Wrap':'→ Unwrap');
   document.body.dataset.cs=S.cs;
@@ -1204,7 +1259,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.16.0';
+const VERSION='1.17.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1223,7 +1278,6 @@ function renderHome(){
    +(hist.length?'<h2>CONTINUE WHERE YOU LEFT OFF</h2>':'<h2>WHY HIKARI</h2>')
    +crHtml(hist.length?hist.slice(0,9).map(d=>({id:d.id,icon:fileIc(d.name),title:d.name,meta:ago(d.time)+' · '+kb(d.size),text:d.type==='img'||isBin(d.type)?'':(d.text||'').slice(0,600).replace(/<[^>]*>/g,' ').replace(/[#*_`>\[\]|]/g,'').replace(/\s+/g,' ').trim().slice(0,80)}))
      :feat.map(f=>({icon:'<em>'+f[0]+'</em>',title:f[1].replace(/&amp;/g,'&'),text:f[2]})))
-   +(hist.length?'<h2>WHY HIKARI</h2><div class="cards2">'+feat.map(f=>'<div class="card2"><i>'+f[0]+'</i><b>'+f[1]+'</b>'+f[2]+'</div>').join('')+'</div>':'')
    +presetHtml()
    +'<h2>SUPPORTED</h2><div class="chips">'+'md pdf docx xlsx pptx epub cbz zip csv tsv json html xml yaml toml ini txt log js ts py sh css java kt go rs php sql png jpg svg webp'.split(' ').map(x=>'<span>.'+x+'</span>').join('')+'</div>'
    +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>'
@@ -1870,7 +1924,7 @@ function edSize(){
   document.body.classList.toggle('kb',typing&&innerWidth<900&&h<screen.height*.62);
   setHH();
   $('#edw').style.setProperty('--eh',Math.max(160,h-(parseInt(cs.getPropertyValue('--hh'))||0)-(parseInt(cs.paddingBottom)||0))+'px');
-  syncScroll();floatPlace();revealCaret();
+  syncScroll();floatPlace();revealCaret();padSync();
 }
 function applyFs(){
   document.body.style.fontSize=fs+'px';
@@ -2528,7 +2582,7 @@ document.addEventListener('change',e=>{
   document.addEventListener('selectionchange',()=>{const at=ta.selectionStart+':'+ta.selectionEnd;if(ed&&document.activeElement===ta&&ed.sel!==at){ed.sel=at;sugLater()}});
   ta.addEventListener('scroll',syncScroll);
   /* keep the keyboard open when tapping toolbar or suggestion buttons */
-  ['#edbar','#edbar2','#modbar','#edsug','#find'].forEach(s=>$(s).addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}));
+  ['#edbar','#edbar2','#modbar','#ctrlrow','#edsug','#find'].forEach(s=>$(s).addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}));
   const kb=()=>setTimeout(edSize,60);
   ['#edta','#fnd','#rpl'].forEach(s=>{$(s).addEventListener('focus',kb);$(s).addEventListener('blur',kb)});
   if(window.visualViewport)visualViewport.addEventListener('resize',edSize);
@@ -3438,7 +3492,7 @@ function listBack(ta){
 /* ===== modifier keys and clipboard for the touch keyboard ===== */
 const MOD={shift:false,ctrl:false,alt:false};
 let CLIP='';
-function setMod(k,v){MOD[k]=v;const b=$('#modbar [data-mod="'+k+'"]');if(b)b.setAttribute('aria-pressed',v)}
+function setMod(k,v){MOD[k]=v;if(k==='ctrl')$('#ctrlrow').classList.toggle('on',v);const b=$('#modbar [data-mod="'+k+'"]');if(b)b.setAttribute('aria-pressed',v)}
 function selText(){
   const ta=$('#edta');let s=ta.selectionStart,e=ta.selectionEnd;
   if(s===e){const [a,b]=lineSpan();s=a;e=Math.min(ta.value.length,b+1)}
@@ -3495,7 +3549,7 @@ function ctrlKey(ch){
   f();return true;
 }
 {
-  const ta=$('#edta'),bar=$('#modbar'),box=$('#edbox'),tip=$('#tpv');
+  const ta=$('#edta'),bar=$('#modbar');
   bar.addEventListener('click',e=>{
     const m=e.target.closest('[data-mod]');if(m){setMod(m.dataset.mod,!MOD[m.dataset.mod]);ta.focus({preventScroll:true});return}
     const a=e.target.closest('[data-ed]');if(a)edAct(a.dataset.ed);
@@ -3526,67 +3580,307 @@ function ctrlKey(ch){
   let anchor=null;
   ta.addEventListener('pointerdown',()=>{anchor=MOD.shift&&document.activeElement===ta?(ta.selectionDirection==='backward'?ta.selectionEnd:ta.selectionStart):null});
   ta.addEventListener('click',()=>{if(anchor===null)return;const p=ta.selectionStart;ta.setSelectionRange(Math.min(anchor,p),Math.max(anchor,p),p<anchor?'backward':'forward');anchor=null});
-  /* ---- touchpad: the invisible strip at the bottom of the editor, and the blank space under the text ---- */
-  const ZONE=130,STEPX=11;
-  let P=null;
-  const focusPos=()=>ta.selectionDirection==='backward'?ta.selectionStart:ta.selectionEnd;
-  const textBottom=()=>{const s=lineStarts(),p=ta.value.length;return offsetRect(s,p,p).bottom};
-  function caretStep(dir,unit,extend){
-    const sel=getSelection();
-    if(sel.modify){sel.modify(extend?'extend':'move',dir,unit);return}
-    const p=focusPos(),q=Math.max(0,Math.min(ta.value.length,p+(dir==='forward'||dir==='right'?1:-1)));ta.setSelectionRange(q,q);
+}
+function padSync(){if(window.hvPad)window.hvPad()}
+/* ===== caret engine: our own anchor and position, so it never fights the phone's cursor ===== */
+{
+  const ta=$('#edta'),box=$('#edbox'),tip=$('#tpv'),pad=$('#vpad'),surf=pad.querySelector('.vs'),menu=pad.querySelector('.vm'),fab=$('#vfab'),bar=$('#modbar'),crow=$('#ctrlrow');
+  let goal=null,lastF=-1,meas=null,cache=new Map(),cacheKey='';
+  const read=()=>ta.selectionDirection==='backward'?{a:ta.selectionEnd,f:ta.selectionStart}:{a:ta.selectionStart,f:ta.selectionEnd};
+  function ensureFocus(){
+    if(document.activeElement===ta)return;
+    ta.inputMode='none';ta.focus({preventScroll:true});   /* a visible cursor without popping the keyboard */
   }
+  ta.addEventListener('blur',()=>ta.inputMode='');
+  ta.addEventListener('pointerdown',()=>ta.inputMode='');
+  function follow(f){
+    const r=offsetRect(lineStarts(),f,f),w=box.getBoundingClientRect(),g=$('#edgut').offsetWidth;
+    let bottom=w.top+box.clientHeight;
+    const top=w.top+4,right=w.left+box.clientWidth,pr=pad.style.display==='flex'?pad.getBoundingClientRect():null;
+    if(pr&&pr.top>w.top+50)bottom=Math.min(bottom,pr.top);
+    else if(S.pad==='strip')bottom-=Math.min(130,box.clientHeight*.4);
+    if(r.bottom>bottom-2)box.scrollTop+=r.bottom-bottom+4;
+    else if(r.top<top)box.scrollTop-=top-r.top+4;
+    if(r.left>right-16)box.scrollLeft+=r.left-right+60;
+    else if(r.left<w.left+g+4)box.scrollLeft-=w.left+g-r.left+40;
+  }
+  function write(a,f){
+    const st=box.scrollTop,sl=box.scrollLeft;
+    ta.setSelectionRange(Math.min(a,f),Math.max(a,f),f<a?'backward':'forward');
+    box.scrollTop=st;box.scrollLeft=sl;syncScroll();lastF=f;follow(f);
+  }
+  /* the visual rows of one line, measured in a hidden copy (needed when long lines wrap) */
+  function rows(line){
+    const cs=getComputedStyle(ta),w=ta.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),key=[cs.fontFamily,cs.fontSize,cs.whiteSpace,w].join('|');
+    if(key!==cacheKey||cache.size>400){cache=new Map();cacheKey=key}
+    let out=cache.get(line);if(out)return out;
+    if(!meas){meas=document.createElement('div');meas.setAttribute('aria-hidden','true');document.body.appendChild(meas)}
+    meas.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:0;margin:0;border:0';
+    for(const p of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','whiteSpace','overflowWrap','wordBreak','tabSize','fontVariantLigatures'])meas.style[p]=cs[p];
+    meas.style.width=cs.whiteSpace.startsWith('pre-wrap')?w+'px':'max-content';
+    meas.textContent=line;
+    out=[];
+    if(line&&line.length<20000){
+      const t=meas.firstChild,r=document.createRange(),x0=meas.getBoundingClientRect().left;let top=null,right=0,row;
+      for(let i=0;i<line.length;){
+        const n=line.codePointAt(i)>0xffff?2:1;r.setStart(t,i);r.setEnd(t,i+n);
+        const b=r.getClientRects()[0];
+        if(b){
+          if(top===null||b.top>top+2){row={stops:[]};out.push(row);top=b.top}
+          row.stops.push([i,b.left-x0]);right=b.right-x0;row.right=right;
+        }
+        i+=n;
+      }
+      if(out.length)out[out.length-1].stops.push([line.length,right]);
+    }
+    if(!out.length)out=[{stops:[[0,0],[line.length,0]]}];
+    cache.set(line,out);return out;
+  }
+  const lineAt=(t,p)=>{const s=p?t.lastIndexOf('\n',p-1)+1:0;let e=t.indexOf('\n',p);if(e<0)e=t.length;return [s,e]};
+  function vertical(f,d){
+    const t=ta.value;let [s,e]=lineAt(t,f),r=rows(t.slice(s,e)),c=f-s,i=0;
+    while(i+1<r.length&&r[i+1].stops[0][0]<=c)i++;
+    if(goal===null){let x=0;for(const [o,px] of r[i].stops)if(o<=c)x=px;goal=x}
+    i+=d;
+    if(i<0){if(!s)return 0;[s,e]=lineAt(t,s-1);r=rows(t.slice(s,e));i=r.length-1}
+    else if(i>=r.length){if(e>=t.length)return t.length;[s,e]=lineAt(t,e+1);r=rows(t.slice(s,e));i=0}
+    let best=r[i].stops[0];
+    for(const st of r[i].stops)if(Math.abs(st[1]-goal)<Math.abs(best[1]-goal))best=st;
+    return s+best[0];
+  }
+  const WORD=/[\p{L}\p{N}_'’]/u;
+  function horizontal(f,d,word){
+    const t=ta.value;
+    if(!word){
+      let q=f+d;
+      if(q>0&&q<t.length&&/[\uDC00-\uDFFF]/.test(t[q]))q+=d;
+      return Math.max(0,Math.min(t.length,q));
+    }
+    if(d>0){while(f<t.length&&!WORD.test(t[f]))f++;while(f<t.length&&WORD.test(t[f]))f++}
+    else{while(f>0&&!WORD.test(t[f-1]))f--;while(f>0&&WORD.test(t[f-1]))f--}
+    return f;
+  }
+  /* axis 'h' or 'v', dir -1 or 1; extend keeps the anchor where it is */
+  function step(axis,dir,extend,word){
+    if(!ed)return;
+    ensureFocus();
+    let {a,f}=read();
+    if(f!==lastF)goal=null;
+    if(axis==='h'){f=!extend&&a!==f&&!word?(dir<0?Math.min(a,f):Math.max(a,f)):horizontal(f,dir,word);goal=null}
+    else f=vertical(f,dir);
+    write(extend?a:f,f);
+  }
+  function arrow(axis,dir,extend){
+    if(MOD.alt){ensureFocus();if(axis==='v')moveLines(dir);else indent(dir);return}
+    const word=MOD.ctrl&&axis==='h';
+    for(let i=0;i<(MOD.ctrl&&axis==='v'?5:1);i++)step(axis,dir,extend||MOD.shift,word);
+  }
+  function selWord(){
+    const t=ta.value;let {f}=read(),s=f,e=f;
+    while(s>0&&WORD.test(t[s-1]))s--;while(e<t.length&&WORD.test(t[e]))e++;
+    if(s===e&&e<t.length)e++;
+    write(s,e);
+  }
+  function selLine(){const [s,e]=lineAt(ta.value,read().f);write(s,e)}
+  function selPara(){
+    const t=ta.value;let [s,e]=lineAt(t,read().f);
+    while(s>0){const [a,b]=lineAt(t,s-1);if(!t.slice(a,b).trim())break;s=a}
+    while(e<t.length){const [a,b]=lineAt(t,e+1);if(!t.slice(a,b).trim())break;e=b}
+    write(s,e);
+  }
+  const collapse=()=>{const {f}=read();write(f,f)};
   function tipShow(x,y){
-    const t=ta.value,p=focusPos(),ls=p?t.lastIndexOf('\n',p-1)+1:0;let le=t.indexOf('\n',p);if(le<0)le=t.length;
-    const a=Math.max(ls,p-16),b=Math.min(le,p+16),s=ta.selectionStart,en=ta.selectionEnd;
+    const t=ta.value,{a:an,f:p}=read(),[ls,le]=lineAt(t,p),a=Math.max(ls,p-16),b=Math.min(le,p+16),s=Math.min(an,p),en=Math.max(an,p);
     const part=(i,j)=>{const c=Math.max(i,Math.min(j,s)),d=Math.max(i,Math.min(j,en));return esc(t.slice(i,c))+(d>c?'<mark>'+esc(t.slice(c,d))+'</mark>':'')+esc(t.slice(d,j))};
-    const line=t.slice(0,ls).split('\n').length;
+    let line=1;for(let i=t.indexOf('\n');i>=0&&i<ls;i=t.indexOf('\n',i+1))line++;
     tip.innerHTML=(a>ls?'…':'')+part(a,p)+'<u></u>'+part(p,b)+(b<le?'…':'')+'<small>Ln '+line+', Col '+(p-ls+1)+(en>s?' · '+(en-s)+' selected':'')+'</small>';
     tip.style.display='block';
     const half=tip.offsetWidth/2+4;
     tip.style.left=Math.max(half,Math.min(innerWidth-half,x))+'px';
-    tip.style.top=Math.max(tip.offsetHeight+6,y-64)+'px';
+    tip.style.top=Math.max(tip.offsetHeight+6,y)+'px';
   }
-  const keepAbove=()=>{
-    revealCaret();
-    const p=focusPos(),r=offsetRect(lineStarts(),p,p),limit=box.getBoundingClientRect().bottom-Math.min(ZONE,box.clientHeight*.4);
-    if(r.bottom>limit)box.scrollTop+=r.bottom-limit;
+  const tipHide=()=>tip.style.display='none';
+  /* finger travel to cursor steps */
+  function travel(m,dx,dy,extend){
+    const sens=+S.padSens||1,sx=(MOD.ctrl?30:10)/sens,sy=(parseFloat(getComputedStyle(ta).lineHeight)||19)/sens;
+    m.ax+=dx;m.ay+=dy;let moved=false;
+    while(Math.abs(m.ax)>=sx){const d=Math.sign(m.ax);m.ax-=d*sx;if(MOD.alt)indent(d);else step('h',d,extend,MOD.ctrl);moved=true}
+    while(Math.abs(m.ay)>=sy){const d=Math.sign(m.ay);m.ay-=d*sy;if(MOD.alt)moveLines(d);else for(let i=0;i<(MOD.ctrl?5:1);i++)step('v',d,extend,false);moved=true}
+    return moved;
+  }
+
+  /* ---- floating touchpad ---- */
+  const SIZE={s:[200,170],m:[250,210],l:[310,260]};
+  const shown=()=>!!ed&&box.clientHeight>0&&S.pad==='float';
+  function place(){
+    const vw=innerWidth,vh=(window.visualViewport&&visualViewport.height)||innerHeight;
+    const [W,H0]=SIZE[S.padSize]||SIZE.m,kb=document.body.classList.contains('kb');
+    /* with the keyboard open the pad gets shorter, so lines stay readable above it */
+    const H=Math.max(140,Math.min(H0,Math.round(vh*(kb?.3:.46))));
+    pad.classList.toggle('low',H<185);
+    const b=box.getBoundingClientRect();
+    const floor=kb&&bar.offsetHeight?bar.getBoundingClientRect().top-4:b.bottom-6;
+    const x=S.padX===null?vw-W-10:S.padX,y=S.padY===null?floor-H:S.padY;
+    pad.style.width=W+'px';pad.style.height=H+'px';
+    pad.style.left=Math.max(4,Math.min(vw-W-4,x))+'px';
+    pad.style.top=Math.max(4,Math.min(vh-H-4,y))+'px';
+    const fx=Math.max(4,Math.min(vw-52,x+W-46)),fy=Math.max(4,Math.min(vh-52,y+H-46));
+    fab.style.left=fx+'px';fab.style.top=fy+'px';
+  }
+  function sync(){
+    const on=shown()&&S.padOn;
+    pad.style.display=on&&!S.padMin?'flex':'none';
+    fab.style.display=on&&S.padMin?'block':'none';
+    pad.dataset.look=S.padAlpha;
+    const t=bar.querySelector('[data-ed="pad"]');t.hidden=S.pad!=='float';t.setAttribute('aria-pressed',!!S.padOn&&!S.padMin);
+    if(!on){menu.classList.remove('on');tipHide()}else place();
+  }
+  window.hvPad=sync;
+  new ResizeObserver(sync).observe(box);
+  addEventListener('resize',sync);
+  if(window.visualViewport)visualViewport.addEventListener('resize',sync);
+
+  let G=null,left=null,lastTap={t:0,n:0},lastTwo=0,twoTimer=0;
+  const pts=new Map(),taps=()=>S.padTaps;
+  const openMenu=on=>menu.classList.toggle('on',on);
+  const mid=()=>{const [p,q]=[...pts.values()];return {x:(p.x+q.x)/2,y:(p.y+q.y)/2,d:Math.hypot(p.x-q.x,p.y-q.y)}};
+  const endHold=()=>{if(G){clearTimeout(G.hold)}};
+  /* nothing on the pad may take focus away from the text */
+  for(const el of [pad,fab])for(const n of ['touchstart','mousedown','contextmenu'])el.addEventListener(n,e=>e.preventDefault(),{passive:false});
+  surf.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(!ed)return;
+    try{surf.setPointerCapture(e.pointerId)}catch(x){}
+    openMenu(false);
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){
+      ensureFocus();
+      G={n:1,t:Date.now(),x:e.clientX,y:e.clientY,moved:false,drag:false,ax:0,ay:0,second:taps()&&Date.now()-lastTap.t<300,mode:null};
+      G.hold=setTimeout(()=>{if(G&&!G.moved&&G.n===1&&taps()){G.drag=true;surf.classList.add('drag');if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}}},380);
+    }else if(G&&pts.size===2){endHold();clearTimeout(twoTimer);const m=mid();G.n=2;G.m0=m;G.m=m;tipHide()}
+  });
+  surf.addEventListener('pointermove',e=>{
+    const p=pts.get(e.pointerId);if(!p||!G)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(G.n===1){
+      if(!G.moved){
+        if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+        G.moved=true;endHold();
+        if(G.second){G.drag=true;surf.classList.add('drag')}
+        return;
+      }
+      if(left)left.used=true;
+      travel(G,dx,dy,G.drag||!!left||MOD.shift);
+      const r=pad.getBoundingClientRect();tipShow(e.clientX,r.top-6);
+    }else if(pts.size===2){
+      const m=mid(),mx=m.x-G.m0.x,my=m.y-G.m0.y;
+      if(!G.mode){
+        if(Math.abs(m.d-G.m0.d)>32&&taps()){G.mode='zoom';G.base=G.m0.d}
+        else if(Math.hypot(mx,my)>12)G.mode=Math.abs(my)>=Math.abs(mx)?'scroll':box.scrollWidth>box.clientWidth+4?'side':'hist';
+        if(G.mode)G.moved=true;
+      }
+      if(G.mode==='scroll')box.scrollTop-=(m.y-G.m.y)*1.8;
+      else if(G.mode==='side')box.scrollLeft-=(m.x-G.m.x)*1.8;
+      else if(G.mode==='zoom'){
+        const k=Math.trunc((m.d-G.base)/36);
+        if(k){G.base+=k*36;fs=Math.max(12,Math.min(26,fs+k));applyFs();saveState();cacheKey='';edUi();toast('Text size '+fs)}
+      }else if(G.mode==='hist'&&!G.done&&Math.abs(mx)>60&&taps()){G.done=true;$('#edbar2 [data-a="'+(mx<0?'undo':'redo')+'"]').click();toast(mx<0?'Undo':'Redo')}
+      G.m=m;
+    }
+  });
+  function up(e){
+    if(!pts.delete(e.pointerId)||!G||pts.size)return;
+    endHold();surf.classList.remove('drag');tipHide();
+    const g=G;G=null;
+    if(e.type!=='pointerup'||g.moved||g.drag||Date.now()-g.t>350||!taps())return;
+    if(g.n===2){
+      if(Date.now()-lastTwo<330){lastTwo=0;clearTimeout(twoTimer);selPara()}
+      else{lastTwo=Date.now();twoTimer=setTimeout(()=>openMenu(true),330)}
+      return;
+    }
+    const n=Date.now()-lastTap.t<330?lastTap.n+1:1;lastTap={t:Date.now(),n};
+    if(n===1){if(!MOD.shift)collapse()}else if(n===2)selWord();else{selLine();lastTap.n=0}
+  }
+  surf.addEventListener('pointerup',up);surf.addEventListener('pointercancel',up);
+  /* the two buttons: hold Left while sliding to select; Right opens the menu */
+  const L=pad.querySelector('[data-p="L"]'),R=pad.querySelector('[data-p="R"]');
+  let lastL=0;
+  L.addEventListener('pointerdown',e=>{e.preventDefault();try{L.setPointerCapture(e.pointerId)}catch(x){}ensureFocus();openMenu(false);left={used:false};L.classList.add('down')});
+  const lup=e=>{
+    if(!left)return;const used=left.used;left=null;L.classList.remove('down');
+    if(used||e.type!=='pointerup')return;
+    if(Date.now()-lastL<330){lastL=0;selWord()}else{lastL=Date.now();collapse()}
   };
+  L.addEventListener('pointerup',lup);L.addEventListener('pointercancel',lup);
+  R.addEventListener('pointerup',e=>{e.preventDefault();ensureFocus();openMenu(!menu.classList.contains('on'))});
+  menu.addEventListener('pointerup',e=>{
+    const b=e.target.closest('[data-m]');if(!b)return;e.preventDefault();
+    const m=b.dataset.m;openMenu(false);
+    if(m==='word')selWord();else if(m==='line')selLine();else if(m==='all')write(0,ta.value.length);else edAct(m);
+  });
+  /* header: drag to move; minimise and close */
+  let mv=null;
+  const vh=pad.querySelector('.vh');
+  vh.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;e.preventDefault();try{vh.setPointerCapture(e.pointerId)}catch(x){}
+    const r=pad.getBoundingClientRect();mv={dx:e.clientX-r.left,dy:e.clientY-r.top};
+  });
+  vh.addEventListener('pointermove',e=>{if(!mv)return;S.padX=e.clientX-mv.dx;S.padY=e.clientY-mv.dy;place()});
+  const mvEnd=()=>{if(mv){mv=null;const r=pad.getBoundingClientRect();S.padX=r.left;S.padY=r.top;saveS()}};
+  vh.addEventListener('pointerup',mvEnd);vh.addEventListener('pointercancel',mvEnd);
+  vh.addEventListener('pointerup',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.p==='min')S.padMin=true;else{S.padOn=false;toast('Touchpad closed. Tap 🖱 to bring it back.')}
+    saveS();sync();
+  });
+  fab.addEventListener('pointerup',e=>{e.preventDefault();S.padMin=false;saveS();sync()});
+  $('#padreset').addEventListener('click',()=>{S.padX=S.padY=null;S.padOn=true;S.padMin=false;saveS();sync();toast('Touchpad moved back to its place')});
+
+  /* ---- arrow keys, on the key row and from the phone keyboard ---- */
+  let rep=0,rep2=0;
+  const stop=()=>{clearTimeout(rep);clearInterval(rep2)};
+  bar.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('[data-ar]');if(!b||!ed)return;e.preventDefault();stop();
+    const [axis,dir]=b.dataset.ar.split(','),go=()=>arrow(axis,+dir);
+    go();rep=setTimeout(()=>rep2=setInterval(go,55),350);
+  });
+  for(const n of ['pointerup','pointercancel'])addEventListener(n,stop);
+  const KEYS={ArrowLeft:['h',-1],ArrowRight:['h',1],ArrowUp:['v',-1],ArrowDown:['v',1]};
+  ta.addEventListener('keydown',e=>{
+    const k=KEYS[e.key];
+    if(!ed||!k||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||!(MOD.shift||MOD.ctrl||MOD.alt))return;
+    e.preventDefault();e.stopImmediatePropagation();arrow(k[0],k[1]);
+  },true);
+  bar.addEventListener('click',e=>{
+    if(e.target.closest('[data-ed="pad"]')){const on=S.padOn&&!S.padMin;S.padOn=!on;S.padMin=false;saveS();sync()}
+  });
+  /* Ctrl shortcuts as buttons, so they do not depend on what the keyboard sends */
+  crow.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;setMod('ctrl',false);ensureFocus();ctrlKey(b.dataset.ck)});
+
+  /* ---- optional: the invisible strip at the bottom of the editor ---- */
+  let P=null;
+  const textBottom=()=>{const s=lineStarts(),p=ta.value.length;return offsetRect(s,p,p).bottom};
   box.addEventListener('touchstart',e=>{
-    P=null;if(!ed||e.touches.length!==1||document.activeElement!==ta)return;
-    const c=e.touches[0],r=box.getBoundingClientRect(),end=textBottom(),blank=c.clientY>end+2;
-    if(!blank&&c.clientY<r.bottom-Math.min(ZONE,box.clientHeight*.4))return;
+    P=null;if(S.pad!=='strip'||!ed||e.touches.length!==1||document.activeElement!==ta)return;
+    const c=e.touches[0],r=box.getBoundingClientRect(),blank=c.clientY>textBottom()+2;
+    if(!blank&&c.clientY<r.bottom-Math.min(130,box.clientHeight*.4))return;
     P={x:c.clientX,y:c.clientY,ax:0,ay:0,on:false,blank};
   },{passive:true});
   box.addEventListener('touchmove',e=>{
     if(!P)return;
-    if(e.touches.length!==1){P=null;tip.style.display='none';return}
+    if(e.touches.length!==1){P=null;tipHide();return}
     if(e.cancelable)e.preventDefault();
     const c=e.touches[0];
-    if(!P.on){if(Math.hypot(c.clientX-P.x,c.clientY-P.y)<8)return;P.on=true;P.x=c.clientX;P.y=c.clientY;ta.focus({preventScroll:true});return}
-    P.ax+=c.clientX-P.x;P.ay+=c.clientY-P.y;P.x=c.clientX;P.y=c.clientY;
-    const lh=parseFloat(getComputedStyle(ta).lineHeight)||19,sh=MOD.shift;
-    let moved=false;
-    while(Math.abs(P.ax)>=(MOD.ctrl?STEPX*3:STEPX)){
-      const d=Math.sign(P.ax);P.ax-=d*(MOD.ctrl?STEPX*3:STEPX);
-      if(MOD.alt)indent(d);else caretStep(d>0?'right':'left',MOD.ctrl?'word':'character',sh);
-      moved=true;
-    }
-    while(Math.abs(P.ay)>=lh){
-      const d=Math.sign(P.ay);P.ay-=d*lh;
-      if(MOD.alt)moveLines(d);else for(let i=0;i<(MOD.ctrl?5:1);i++)caretStep(d>0?'forward':'backward','line',sh);
-      moved=true;
-    }
-    if(moved)keepAbove();
-    tipShow(c.clientX,c.clientY);
+    if(!P.on){if(Math.hypot(c.clientX-P.x,c.clientY-P.y)<8)return;P.on=true;P.x=c.clientX;P.y=c.clientY;return}
+    travel(P,c.clientX-P.x,c.clientY-P.y,MOD.shift);P.x=c.clientX;P.y=c.clientY;
+    tipShow(c.clientX,c.clientY-64);
   },{passive:false});
   const done=e=>{
     if(!P)return;
-    /* a tap in the blank space must not throw the cursor to the last line */
     if(e.type==='touchend'&&(P.on||P.blank)&&e.cancelable){e.preventDefault();if(!P.on&&!document.body.classList.contains('kb')){ta.blur();ta.focus({preventScroll:true})}}
-    P=null;tip.style.display='none';
+    P=null;tipHide();
   };
   box.addEventListener('touchend',done,{passive:false});box.addEventListener('touchcancel',done);
+  sync();
 }
 /* restore */
 (async()=>{
