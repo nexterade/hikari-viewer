@@ -1,5 +1,5 @@
 @echo off
-rem HIKARI ./VIEWER - double-click to run; drop a folder on this file to open it
+rem HIKARI ./DESK - double-click to run; drop a folder on this file to open it
 cd /d "%~dp0"
 set "PY="
 py -3 -c "" >nul 2>&1 && set "PY=py -3"

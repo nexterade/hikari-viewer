@@ -1,14 +1,15 @@
 <p align="center">
-  <img src="docs/banner.png" alt="HIKARI ./VIEWER" width="100%">
+  <img src="docs/banner.png" alt="HIKARI ./DESK" width="100%">
 </p>
 
 <p align="center">
-  <b>A file viewer and editor that lives on your own device.</b><br>
+  <b>Open anything. View everything.</b><br>
+  Read, write and manage files on your own device.<br>
   A small Python server, opened in your browser. Android, Windows, Linux, macOS. No account, no upload, no build step.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.17.0-c5ee34?style=flat-square" alt="version 1.17.0">
+  <img src="https://img.shields.io/badge/version-1.18.0-c5ee34?style=flat-square" alt="version 1.18.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -43,6 +44,8 @@ termux-setup-storage          # to reach your phone's files
 ```
 
 With Termux:Widget the installer also adds a home-screen shortcut. On Windows, tick "Add python.exe to PATH" when installing Python. If macOS blocks a downloaded `.command` file, run `sh start-mac.command` in Terminal. Run the installer again if you move the folder.
+
+> Formerly **HIKARI ./VIEWER**. The repository address, your settings and your history stay the same.
 
 ## Screenshots
 
@@ -88,7 +91,8 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Long code blocks fold.
 - Tabs with a close menu, outline, reading position, zoom.
 - Words and reading time on top, with reading progress and the current section following you.
-- Zoom pictures, PDF and comic pages with pinch or double tap.
+- Zoom pictures, PDF and comic pages with pinch or double tap; swipe to the next picture in the folder.
+- Large files ask first, load in pieces and can be stopped.
 - One floating button (+) for Edit, Book mode, Reload, Zen mode and New file.
 
 ### Personalize
@@ -96,8 +100,9 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Night, light or auto mode, accent themes and a custom color.
 - Paper textures: cream, parchment, kraft, washi, linen, notebook and more.
 - Pick the app font and the editor font, or add your own font file.
-- Background effects in the theme color: aurora (default), particles, circuit lines, waves, snow, rain, matrix, shapes, fog and stars. Show them everywhere, on Home only, or not at all.
-- An animated Home header with parallax, and a 3D carousel of recent files.
+- Background effects in the theme color: floating shapes (default), aurora, particles, circuit lines, waves, snow, rain, matrix, fog and stars. Show them everywhere, on Home only, or not at all.
+- An animated Home header with parallax, a 3D carousel of recent files, and one-tap looks (effect and accent pairs).
+- Settings grouped by category.
 - Popups and button effects that can be switched off.
 
 ### Write
@@ -106,7 +111,8 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - Word completion in a docked or floating box.
 - Format buttons for selected text: bold, italic, link, headings, lists and more.
 - Line operations, preview, compare with saved, zen mode, autosave.
-- Lists continue on Enter. On a phone: a floating touchpad with gestures, and Shift, Ctrl, arrow, Alt, F2, Cut, Copy and Paste keys.
+- Lists, task lists and quotes continue on Enter.
+- On a phone: a [floating touchpad](#touchpad), and Shift, Ctrl, arrow, Alt, F2, Cut, Copy and Paste keys.
 - Line numbers with or without wrapping.
 - Insert pictures from your device into Markdown.
 - Switch tabs freely; unsaved edits stay with their tab.
@@ -118,6 +124,23 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 - New file or folder, rename, move, copy, trash.
 - Restore deleted files from the trash.
 - Drafts are rescued if the tab closes. Deleting only moves files to `.hikari-trash`.
+
+## Touchpad
+
+A floating pad for moving the cursor without covering the text with your finger. The 🖱 button on the key row shows or hides it.
+
+| Gesture | Does |
+|---|---|
+| Slide one finger | Move the cursor |
+| Tap, double tap, triple tap | Drop the selection, select word, select line |
+| Hold then slide, or hold **Left** and slide | Select text |
+| **Right** button, or two-finger tap | Cut, copy, paste, select |
+| Two-finger double tap | Select paragraph |
+| Two fingers up or down | Scroll |
+| Two fingers left or right | Undo, redo (with wrapping on) |
+| Pinch or spread | Text size |
+
+Speed, size, look, gestures and position are under Settings, Touchpad & keys. An invisible strip at the bottom of the editor can be chosen instead.
 
 ## Supported formats
 

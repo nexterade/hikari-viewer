@@ -2,6 +2,17 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.18.0] - 2026-12-26
+
+### Changed
+- New name: HIKARI ./DESK. On Android the launcher shows HikariDesk, and copies from other apps go to Download/HikariDesk.
+- The command is `hikari-desk`; `hikari-viewer` still works. Application ID, stored data and repository address are unchanged.
+- Home greets with "Open Anything. View Everything."
+- New README banner and screenshots.
+
+### Fixed
+- A binary file opened from the server (for example .xlsx) no longer shows 0 B on Home.
+
 ## [1.17.0] - 2026-12-26
 
 ### Added

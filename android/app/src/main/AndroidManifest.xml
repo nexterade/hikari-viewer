@@ -11,7 +11,7 @@
         android:name="com.chaquo.python.android.PyApplication"
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
-        android:label="HIKARI VIEWER"
+        android:label="HikariDesk"
         android:networkSecurityConfig="@xml/network_security"
         android:requestLegacyExternalStorage="true"
         android:theme="@style/App">
@@ -52,7 +52,7 @@
                 <data android:mimeType="image/*" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
-            <!-- "Share" to HIKARI VIEWER -->
+            <!-- "Share" to HikariDesk -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

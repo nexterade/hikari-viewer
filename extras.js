@@ -1,4 +1,4 @@
-/* HIKARI ./VIEWER: Book mode (page turning) and image properties. Loaded after the main script. */
+/* HIKARI ./DESK: Book mode (page turning) and image properties. Loaded after the main script. */
 const TURNS={slide:'Slide',flip:'Flip page',fade:'Fade',none:'No effect'};
 const Extras=(()=>{
   let B=null; /* the open book */

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""HIKARI ./VIEWER local server (Android/Termux, Windows, Linux, macOS; standard library only).
+"""HIKARI ./DESK local server (Android/Termux, Windows, Linux, macOS; standard library only).
 
 Usage:
   python serve.py [root_folder] [port] [--no-browser] [--readonly]
-  python serve.py --install        add the `hikari-viewer` command (and a menu entry)
+  python serve.py --install        add the `hikari-desk` command (and a menu entry)
 
   root_folder  folder the viewer may browse (default: ~/storage/shared on Termux, else the
                current folder; your home folder when started from the app folder)
@@ -11,8 +11,8 @@ Usage:
   --no-browser don't open the browser automatically
   --readonly   disable saving from the built-in editor
 
-After `python serve.py --install` just type `hikari-viewer` in a terminal
-(extra arguments are passed through, e.g. `hikari-viewer ~/notes 9000`).
+After `python serve.py --install` just type `hikari-desk` in a terminal
+(extra arguments are passed through, e.g. `hikari-desk ~/notes 9000`).
 
 Serves index.html (next to this script) at /, a JSON folder listing at /api/ls,
 search at /api/find, saving at /api/save, new folder/rename/trash at /api/op
@@ -487,18 +487,21 @@ def launch(url):
         print('Could not open a browser automatically. Open this link yourself: ' + url)
 
 
-# ---- `hikari-viewer` command ---------------------------------------------
+# ---- `hikari-desk` command ---------------------------------------------
 def install_windows():
     menu = os.path.join(os.environ.get('APPDATA') or os.path.expanduser('~\\AppData\\Roaming'),
                         'Microsoft', 'Windows', 'Start Menu', 'Programs')
     os.makedirs(menu, exist_ok=True)
-    target = os.path.join(menu, 'HIKARI VIEWER.cmd')
+    target = os.path.join(menu, 'HikariDesk.cmd')
+    old = os.path.join(menu, 'HIKARI VIEWER.cmd')   # the entry from before the rename
+    if os.path.isfile(old):
+        os.remove(old)
     q = lambda s: s.replace('%', '%%')
     with open(target, 'w', encoding='utf-8', newline='\r\n') as f:
         f.write('@echo off\nchcp 65001 >nul\ncd /d "%%USERPROFILE%%"\n"%s" "%s" %%*\n'
                 % (q(sys.executable), q(os.path.realpath(__file__))))
     print('Installed: ' + target)
-    print('\nDone. Open the Start menu and type: HIKARI VIEWER')
+    print('\nDone. Open the Start menu and type: HikariDesk')
     print('(If you move this folder, run the installer again.)')
 
 
@@ -511,9 +514,12 @@ def install():
     sh = os.path.join(prefix, 'bin', 'sh') if prefix and os.path.exists(os.path.join(prefix, 'bin', 'sh')) \
         else '/bin/sh'
     script = '#!%s\nexec %s %s "$@"\n' % (sh, shlex.quote(sys.executable), shlex.quote(os.path.realpath(__file__)))
-    targets = [os.path.join(bindir, 'hikari-viewer')]
+    targets = [os.path.join(bindir, 'hikari-desk'), os.path.join(bindir, 'hikari-viewer')]   # old name too
     if is_termux():                                   # Termux:Widget home-screen shortcut
-        targets.append(os.path.expanduser('~/.shortcuts/hikari-viewer'))
+        targets.append(os.path.expanduser('~/.shortcuts/hikari-desk'))
+        old = os.path.expanduser('~/.shortcuts/hikari-viewer')
+        if os.path.isfile(old):
+            os.remove(old)
     for t in targets:
         os.makedirs(os.path.dirname(t), exist_ok=True)
         with open(t, 'w') as f:
@@ -523,27 +529,30 @@ def install():
     if sys.platform.startswith('linux') and not is_termux():       # application menu entry
         apps = os.path.expanduser('~/.local/share/applications')
         os.makedirs(apps, exist_ok=True)
-        entry = os.path.join(apps, 'hikari-viewer.desktop')
+        entry = os.path.join(apps, 'hikari-desk.desktop')
+        old = os.path.join(apps, 'hikari-viewer.desktop')
+        if os.path.isfile(old):
+            os.remove(old)
         cmd = '"%s"' % targets[0].replace('\\', '\\\\').replace('"', '\\"')
         with open(entry, 'w', encoding='utf-8') as f:
-            f.write('[Desktop Entry]\nType=Application\nName=HIKARI VIEWER\nComment=Local file viewer and editor\n'
+            f.write('[Desktop Entry]\nType=Application\nName=HikariDesk\nComment=Local file viewer and editor\n'
                     'Exec=%s\nIcon=%s\nTerminal=true\nCategories=Utility;TextEditor;\n' % (cmd, os.path.join(APP, 'icon.svg')))
         print('Installed: ' + entry)
     if bindir not in os.environ.get('PATH', '').split(os.pathsep):
         print('Note: %s is not in your PATH. Add this line to ~/.bashrc:\n  export PATH="%s:$PATH"' % (bindir, bindir))
-    print('\nDone. Run:  hikari-viewer')
+    print('\nDone. Run:  hikari-desk')
     print('(If you move this folder, run `python serve.py --install` again.)')
 
 
 def main():
     global ROOT, READONLY
-    ap = argparse.ArgumentParser(prog='hikari-viewer', description='HIKARI ./VIEWER local server')
+    ap = argparse.ArgumentParser(prog='hikari-desk', description='HIKARI ./DESK local server')
     ap.add_argument('root', nargs='?', help='folder to browse (default: shared storage on Termux, else current or home folder)')
     ap.add_argument('port', nargs='?', type=int, help='port (default 8080)')
     ap.add_argument('--no-browser', action='store_true', help='do not open the browser automatically')
     ap.add_argument('--readonly', action='store_true', help='disable saving from the editor')
     ap.add_argument('--install', action='store_true', help='create the `hikari-viewer` command and exit')
-    ap.add_argument('--version', action='version', version='HIKARI ./VIEWER ' + VERSION)
+    ap.add_argument('--version', action='version', version='HIKARI ./DESK ' + VERSION)
     a = ap.parse_args()
     if a.install:
         return install()
@@ -560,9 +569,9 @@ def main():
         except OSError:
             continue
     if srv is None:
-        sys.exit('Port %d is busy. Try another: hikari-viewer %s <port>' % (port, ROOT))
+        sys.exit('Port %d is busy. Try another: hikari-desk %s <port>' % (port, ROOT))
     url = 'http://localhost:%d/' % srv.server_address[1]
-    print('HIKARI ./VIEWER v%s  ->  %s' % (VERSION, url))
+    print('HIKARI ./DESK v%s  ->  %s' % (VERSION, url))
     print('Browsing root    ->  %s%s' % (ROOT, '  (read-only)' if READONLY else ''))
     print('Press Ctrl+C to stop.')
     if not a.no_browser:

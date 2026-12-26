@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HIKARI ./VIEWER</title>
+<title>HIKARI ./DESK</title>
 <meta name="theme-color" content="#111316">
 <link rel="icon" id="fav" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d0f14%22/%3E%3Csvg x=%225%22 y=%225%22 width=%2254%22 height=%2254%22 viewBox=%2262 208 632 340%22%3E%3Cpath fill=%22%23fff%22 d=%22M128 208h78v38h-62l-40 39v185l40 39h62v38h-78l-66-57V271zM551 208h77l66 63v219l-61 57h-82v-38h61l40-39V284l-40-38h-61zM418 257h59L324 502h-61zM173.500 437a34.500 34.500 0 1 0 69 0a34.500 34.500 0 1 0-69 0z%22/%3E%3Cpath fill=%22%2338a0ff%22 d=%22M472 349l110 80-110 72z%22/%3E%3C/svg%3E%3C/svg%3E">
 <style>
@@ -394,7 +394,7 @@ body:not(.home) #fx{opacity:.45}
 .emblem{width:96px;height:52px;flex:none;overflow:visible;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--fill) 45%,transparent))}
 .emblem .lt{transform-box:fill-box;transform-origin:center;animation:twinkle 2.6s ease-in-out infinite}
 .emblem.idle{filter:none}.emblem.idle :is(.lm,.lt){fill:var(--mut);animation:none}
-.hello h1.glow{text-transform:uppercase;letter-spacing:.06em;font-weight:800;font-family:"HV Roboto",var(--ui);
+.hello h1.glow{font-size:19px;line-height:1.3;text-transform:uppercase;letter-spacing:.04em;font-weight:800;font-family:"HV Roboto",var(--ui);
   background:linear-gradient(100deg,var(--fg) 0 38%,var(--ac) 50%,var(--fg) 62% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   animation:shine 3.6s linear infinite;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--ac) 55%,transparent))}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -622,7 +622,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <div id="top">
 <div class="bar">
 <button data-a="menu" aria-label="Sidebar">☰</button>
-<div class="brand" data-a="home" role="button" tabindex="0"><svg class="mk" viewBox="62 208 632 340" aria-hidden="true"><path class="lm" d="M128 208h78v38h-62l-40 39v185l40 39h62v38h-78l-66-57V271zM551 208h77l66 63v219l-61 57h-82v-38h61l40-39V284l-40-38h-61zM418 257h59L324 502h-61zM173.500 437a34.500 34.500 0 1 0 69 0a34.500 34.500 0 1 0-69 0z"/><path class="lt" d="M472 349l110 80-110 72z"/></svg>HIKARI <span>./VIEWER</span></div>
+<div class="brand" data-a="home" role="button" tabindex="0"><svg class="mk" viewBox="62 208 632 340" aria-hidden="true"><path class="lm" d="M128 208h78v38h-62l-40 39v185l40 39h62v38h-78l-66-57V271zM551 208h77l66 63v219l-61 57h-82v-38h61l40-39V284l-40-38h-61zM418 257h59L324 502h-61zM173.500 437a34.500 34.500 0 1 0 69 0a34.500 34.500 0 1 0-69 0z"/><path class="lt" d="M472 349l110 80-110 72z"/></svg>HIKARI <span>./DESK</span></div>
 <button data-a="newfile" aria-label="New file" title="New file">＋</button><button data-a="quick" aria-label="Open file by name" title="Search files and commands (Ctrl+P)">🔍</button>
 <button data-a="home" aria-label="Home" title="Home">⌂</button><button data-a="theme" aria-label="Light or dark theme" title="Theme">◐</button>
 </div>
@@ -693,7 +693,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <details class="cat"><summary>FONT</summary><div class="sgb">
 <label class="o" style="display:block">App font<select data-k="uifont"></select></label>
 <label class="o" style="display:block">Editor and code font<select data-k="codefont"></select></label>
-<div id="fontprev">HIKARI ./VIEWER · Aa Bb Cc 123<code>if (a != b) { return "0O 1lI"; }</code></div>
+<div id="fontprev">HIKARI ./DESK · Aa Bb Cc 123<code>if (a != b) { return "0O 1lI"; }</code></div>
 <label class="btn" style="display:inline-block">Add font file<input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2" hidden></label>
 <div id="myfonts"></div>
 <small style="display:block;color:var(--mut);font-size:12px;margin-top:4px">Use it for Lemon Milk or any font file on your device. Fonts marked ↓ are downloaded once when first picked.</small>
@@ -1259,7 +1259,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.17.0';
+const VERSION='1.18.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1270,7 +1270,7 @@ function renderHome(){
     ['📖','Reads many formats','Markdown, PDF, Word, Excel, PowerPoint, EPUB, comics and webtoons, CSV, JSON, HTML, code and images.'],
     ['🛟','Draft rescue','Unsaved edits are kept, so a closed tab does not lose your writing.']];
   $('#empty').innerHTML=
-   '<div class="px"><i class="o1"></i><i class="o2"></i><i class="o3">'+logo('wm')+'</i><div class="hello">'+emblem(!!SRV)+'<div><h1 class="glow">'+(SRV?'Ready to work':'Viewer mode')+'</h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div></div>'
+   '<div class="px"><i class="o1"></i><i class="o2"></i><i class="o3">'+logo('wm')+'</i><div class="hello">'+emblem(!!SRV)+'<div><h1 class="glow">'+'Open Anything.<br>View Everything.'+'</h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div></div>'
    +'<div class="acts2">'
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
    +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div>'
@@ -1281,7 +1281,7 @@ function renderHome(){
    +presetHtml()
    +'<h2>SUPPORTED</h2><div class="chips">'+'md pdf docx xlsx pptx epub cbz zip csv tsv json html xml yaml toml ini txt log js ts py sh css java kt go rs php sql png jpg svg webp'.split(' ').map(x=>'<span>.'+x+'</span>').join('')+'</div>'
    +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>'
-   +'<p class="none ver">HIKARI ./VIEWER v'+VERSION+' · <a href="https://github.com/nexterade/hikari-viewer" target="_blank" rel="noopener">github.com/nexterade/hikari-viewer</a></p>';
+   +'<p class="none ver">HIKARI ./DESK v'+VERSION+' · <a href="https://github.com/nexterade/hikari-viewer" target="_blank" rel="noopener">github.com/nexterade/hikari-viewer</a></p>';
   crShow();
 }
 /* one-tap looks: a background effect plus an accent */
@@ -1712,11 +1712,12 @@ async function openUrl(u){
   try{last=decodeURIComponent(last);name=decodeURIComponent(name)}catch(_){}
   if(path.startsWith(location.origin+'/f/'))name=last;
   if(innerWidth<900)setSb(false);
-  let jb=null;
+  let jb=null,headSize=0;
   try{
     if(!IMG.test(ext(last))&&u.startsWith(location.origin+'/')){
       const type=(kind(last)||{type:'md'}).type;
       let size=0;try{const h=await fetch(u,{method:'HEAD',cache:'no-store'});size=+h.headers.get('content-length')||0}catch(e){}
+      headSize=size;
       if(tooBig(type,size)&&!await askBig(last,size))return;
     }
     jb=jobStart();
@@ -1728,7 +1729,7 @@ async function openUrl(u){
     const k=kind(last)||{type:'md'};
     if(k.bin){
       const item=[lastLs,...Object.values(TREE.cache)].flatMap(j=>j?j.items:[]).find(x=>fileUrl(x.p)===u),local=u.startsWith(location.origin+'/f/');
-      let blob=null,size=item?item.s:0;
+      let blob=null,size=item?item.s:headSize;
       if(!local){const r=await fetch(u,{signal:jb.ac.signal});if(!r.ok)throw new Error(r.status);blob=await r.blob();size=blob.size}
       return await commit([{name,key:path,src:u,type:k.type,blob,size}],Object.create(null));
     }

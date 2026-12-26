@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         asking = true;
         new AlertDialog.Builder(this)
                 .setTitle("Allow file access")
-                .setMessage("HIKARI VIEWER reads and saves the files on this phone. Nothing is uploaded.")
+                .setMessage("HikariDesk reads and saves the files on this phone. Nothing is uploaded.")
                 .setCancelable(false)
                 .setPositiveButton("Allow", (dialog, which) -> {
                     asking = false;
@@ -298,9 +298,9 @@ public class MainActivity extends Activity {
         return n;
     }
 
-    /** Copies go to Download/HikariViewer and never replace an existing file. */
+    /** Copies go to Download/HikariDesk and never replace an existing file. */
     private File saveCopy(File root, String name, InputStream in) throws IOException {
-        File dir = new File(root, "Download/HikariViewer");
+        File dir = new File(root, "Download/HikariDesk");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
         int dot = name.lastIndexOf('.');
         String base = dot > 0 ? name.substring(0, dot) : name;

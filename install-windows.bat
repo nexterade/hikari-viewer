@@ -1,5 +1,5 @@
 @echo off
-rem HIKARI ./VIEWER - adds a Start menu entry
+rem HIKARI ./DESK - adds a Start menu entry
 cd /d "%~dp0"
 set "PY="
 py -3 -c "" >nul 2>&1 && set "PY=py -3"

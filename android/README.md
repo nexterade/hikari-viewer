@@ -7,7 +7,7 @@ It needs Android 7 or newer on a 64-bit (arm64) phone.
 
 1. Push the repository to GitHub.
 2. Open **Actions**, choose **apk**, press **Run workflow**.
-3. Download the `hikari-viewer-apk-v<version>` artifact and install the APK inside.
+3. Download the `hikari-desk-apk-v<version>` artifact and install the APK inside.
 
 Pushing a tag such as `v1.13.0` also attaches the APK to that release.
 
@@ -59,7 +59,7 @@ Run the **apk** workflow again, uninstall the debug app once, and install the ne
 
 - "Open with" and "Share": files on the phone's storage open in place, and saving changes the original.
   When the sending app gives no real file (a chat attachment, a cloud app), a copy is saved in
-  `Download/HikariViewer` and opened instead.
+  `Download/HikariDesk` and opened instead.
 - The app asks for "All files access". Google Play restricts that permission; installing from GitHub is fine.
 - The server inside the app listens on `127.0.0.1` and only answers the app itself.
 - The app and the Termux version keep separate tabs, history and settings. The files are the same.
