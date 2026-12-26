@@ -219,6 +219,9 @@ def write_file(full, data):
     media_scan(full)
 
 
+clipboard_get = None          # set by the Android app; the web page cannot read the clipboard there
+
+
 def media_scan(*paths):
     """Ask Android to re-read files we changed (needs the termux-api package and app)."""
     tool = shutil.which('termux-media-scan')
@@ -323,6 +326,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
+        if u.path == '/api/clipboard':
+            if not clipboard_get or not TOKEN:
+                return self.send_error(404)
+            if not self.host_ok() or self.headers.get('X-HV') != '1':
+                return self.send_json(403, {'error': 'Forbidden'})
+            try:
+                return self.send_json(200, {'text': clipboard_get()})
+            except Exception:
+                return self.send_json(500, {'error': 'Clipboard unavailable'})
         if u.path not in ('/api/save', '/api/op'):
             return self.send_error(404)
         if not self.host_ok() or self.headers.get('X-HV') != '1':

@@ -2,6 +2,30 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.16.0] - 2026-12-26
+
+### Added
+- Looks on the dashboard: 15 effect and accent pairs with small previews.
+- Lists, task lists and quotes continue on Enter. Enter or Backspace on an empty item ends them.
+- Touchpad in the editor: drag along the bottom, or in the blank space under the text, to move the cursor in four directions, with a preview above your finger.
+- Key row: Shift, Ctrl, Alt, F2 (letter case), Cut, Copy, Paste and Select all. Can be turned off in Settings.
+- Swipe left or right on a picture for the next one in its folder. Arrow keys do the same.
+- A question before opening a file over 1 MB (40 MB for PDF, Office and archives) or editing one.
+- A loading circle while a file opens. Tap it to stop.
+- Back goes to the dashboard first; on the dashboard, press twice to leave. In the app and in browsers.
+
+### Changed
+- Neon is the default accent and Floating shapes the default effect. Saved Ocean and Aurora settings move once.
+- The comparison table on the dashboard is gone.
+- Large JSON builds a branch when you open it; large code and text files load in pieces.
+- CSV files show all rows, not just the first 3000.
+
+### Fixed
+- A JSON file of several MB froze the app.
+- A numbered list right after a bulleted one was numbered on from the bullets.
+- Carousel card shadows were cut off.
+- The info bar showed a wrong size for pictures.
+
 ## [1.15.0] - 2026-12-25
 
 ### Added

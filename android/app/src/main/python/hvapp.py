@@ -26,6 +26,15 @@ def start(web_dir, root, context):
 
     serve.media_scan = media_scan
 
+    def clipboard_get():                         # Android allows this while the app is in front
+        clip = context.getSystemService('clipboard').getPrimaryClip()
+        if clip is None or clip.getItemCount() == 0:
+            return ''
+        text = clip.getItemAt(0).coerceToText(context)
+        return '' if text is None else str(text)
+
+    serve.clipboard_get = clipboard_get
+
     for port in range(FIRST_PORT, FIRST_PORT + 20):
         try:
             server = serve.Server(('127.0.0.1', port), serve.Handler)

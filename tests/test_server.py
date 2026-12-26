@@ -84,6 +84,19 @@ class ServerTest(unittest.TestCase):
             self.assertTrue(r.getheader('Content-Security-Policy', '').startswith('sandbox'))
         self.assertIsNone(self.req('GET', '/')[1].getheader('Content-Security-Policy'))
 
+    def test_clipboard_only_exists_inside_the_app(self):
+        h = {'X-HV': '1'}
+        self.assertEqual(self.req('POST', '/api/clipboard', b'', h)[0], 404)
+        serve.clipboard_get, serve.TOKEN = (lambda: 'halo'), 'rahasia'
+        try:
+            self.assertEqual(self.req('POST', '/api/clipboard', b'', h)[0], 403)
+            ok = self.req('POST', '/api/clipboard', b'', dict(h, Cookie='hv=rahasia'))
+            self.assertEqual(ok[0], 200)
+            self.assertIn(b'halo', ok[2])
+            self.assertEqual(self.req('POST', '/api/clipboard', b'', {'Cookie': 'hv=rahasia'})[0], 403)
+        finally:
+            serve.clipboard_get, serve.TOKEN = None, ''
+
     def test_viewer_files_have_script_types(self):
         for path in ('/reader.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
             status, r, _ = self.req('GET', path)
